@@ -8,6 +8,8 @@ import { useCalendarContext } from '../core/CalendarContext';
 import { formatInTimezone, tzOffsetLabel } from 'works-calendar-engine';
 import type { EventComment } from '../types/events';
 import styles from './HoverCard.module.css';
+import { useMessages } from '../core/messages';
+import { useDateFormat } from '../core/locale';
 
 type HoverCardEvent = {
   id: string;
@@ -40,6 +42,8 @@ type HoverCardProps = {
 };
 
 export default function HoverCard({ event, config, note, onClose, onNoteSave, onNoteDelete, onEdit, onCommentAdd, currentUserName, anchor: _anchor, resolveResourceLabel }: HoverCardProps) {
+  const msgs = useMessages();
+  const formatLocalized = useDateFormat();
   const [noteText, setNoteText] = useState(note?.body || '');
   const [editing, setEditing] = useState(false);
   const [commentText, setCommentText] = useState('');
@@ -82,16 +86,20 @@ export default function HoverCard({ event, config, note, onClose, onNoteSave, on
     setEditing(false);
   }
 
-  const fmt = (d: Date, pattern: string) => formatInTimezone(d, pattern, displayTz);
+  // formatInTimezone has no locale option: project the instant to the
+  // display timezone's wall-clock time with a numeric (locale-independent)
+  // pattern, then format that in the calendar's locale.
+  const fmt = (d: Date, pattern: string) =>
+    formatLocalized(displayTz ? new Date(formatInTimezone(d, "yyyy-MM-dd'T'HH:mm:ss", displayTz)) : d, pattern);
   const tzLabel = displayTz ? ` (${tzOffsetLabel(event.start, displayTz)})` : '';
   const timeRangeText = event.allDay
-    ? 'All day'
+    ? msgs.allDay
     : isSameDay(event.start, event.end)
       ? `${fmt(event.start, 'MMM d, h:mm a')} – ${fmt(event.end, 'h:mm a')}${tzLabel}`
       : `${fmt(event.start, 'MMM d, h:mm a')} – ${fmt(event.end, 'MMM d, h:mm a')}${tzLabel}`;
 
   return (
-    <div ref={trapRef} className={styles['card']} role="dialog" aria-modal="true" aria-label={`Event details: ${event.title}`}>
+    <div ref={trapRef} className={styles['card']} role="dialog" aria-modal="true" aria-label={msgs.eventDetails(event.title)}>
       {/* Color accent bar */}
       <div className={styles['accent']} style={{ background: event.color }} />
 
@@ -99,17 +107,17 @@ export default function HoverCard({ event, config, note, onClose, onNoteSave, on
         <div className={styles['titleRow']}>
           <h3 className={styles['title']}>{event.title}</h3>
           {onEdit && (
-            <button className={styles['editBtn']} onClick={(e: MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); onEdit(event); }} aria-label="Edit event" title="Edit">
+            <button className={styles['editBtn']} onClick={(e: MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); onEdit(event); }} aria-label={msgs.editEvent} title={msgs.edit}>
               <Pencil size={13} />
             </button>
           )}
-          <button className={styles['close']} onClick={onClose} aria-label="Close">
+          <button className={styles['close']} onClick={onClose} aria-label={msgs.close}>
             <X size={16} />
           </button>
         </div>
         {typeof event.status === 'string' && event.status && event.status !== 'confirmed' && (
           <div className={styles['statusBadge']} data-status={event.status}>
-            {event.status === 'tentative' ? 'Tentative' : 'Cancelled'}
+            {event.status === 'tentative' ? msgs.tentative : msgs.cancelled}
           </div>
         )}
         {event.lifecycle != null && (
@@ -156,10 +164,10 @@ export default function HoverCard({ event, config, note, onClose, onNoteSave, on
           <div className={styles['notesSection']}>
             <div className={styles['notesHeader']}>
               <StickyNote size={13} className={styles['icon']} />
-              <span>Notes</span>
+              <span>{msgs.notes}</span>
               {!editing && (
                 <button className={styles['editNoteBtn']} onClick={() => setEditing(true)}>
-                  {note ? 'Edit' : 'Add note'}
+                  {note ? msgs.edit : msgs.addNote}
                 </button>
               )}
             </div>
@@ -172,15 +180,15 @@ export default function HoverCard({ event, config, note, onClose, onNoteSave, on
                   className={styles['noteTextarea']}
                   value={noteText}
                   onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setNoteText(e.target.value)}
-                  placeholder="Add a note…"
+                  placeholder={msgs.addNotePlaceholder}
                   autoFocus
                   rows={3}
                 />
                 <div className={styles['noteActions']}>
-                  <button className={styles['btnSave']} onClick={handleNoteSave}>Save</button>
-                  <button className={styles['btnCancel']} onClick={() => { setEditing(false); setNoteText(note?.body || ''); }}>Cancel</button>
+                  <button className={styles['btnSave']} onClick={handleNoteSave}>{msgs.save}</button>
+                  <button className={styles['btnCancel']} onClick={() => { setEditing(false); setNoteText(note?.body || ''); }}>{msgs.cancel}</button>
                   {note && note.id && (
-                    <button className={styles['btnDelete']} onClick={() => { onNoteDelete?.(note.id as string); onClose(); }}>Delete</button>
+                    <button className={styles['btnDelete']} onClick={() => { onNoteDelete?.(note.id as string); onClose(); }}>{msgs.delete}</button>
                   )}
                 </div>
               </div>
@@ -194,7 +202,7 @@ export default function HoverCard({ event, config, note, onClose, onNoteSave, on
           <div className={styles['commentsSection']}>
             <div className={styles['commentsHeader']}>
               <MessageSquare size={13} className={styles['icon']} />
-              <span>Comments{comments.length > 0 ? ` (${comments.length})` : ''}</span>
+              <span>{msgs.comments}{comments.length > 0 ? ` (${comments.length})` : ''}</span>
             </div>
             {comments.length > 0 && (
               <div className={styles['commentList']}>
@@ -217,16 +225,16 @@ export default function HoverCard({ event, config, note, onClose, onNoteSave, on
                 value={commentText}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setCommentText(e.target.value)}
                 onKeyDown={handleCommentKeyDown}
-                placeholder="Add a comment… (Enter to send)"
-                aria-label="Add comment"
+                placeholder={msgs.addCommentPlaceholder}
+                aria-label={msgs.addComment}
               />
               <button
                 type="button"
                 className={styles['commentSendBtn']}
                 onClick={handleCommentSubmit}
                 disabled={!commentText.trim()}
-                aria-label="Send comment"
-                title="Send"
+                aria-label={msgs.sendComment}
+                title={msgs.send}
               >
                 <Send size={13} aria-hidden="true" />
               </button>

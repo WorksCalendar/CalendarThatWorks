@@ -30,6 +30,10 @@ export {
 } from './views/defs/core';
 export type { CalendarViewDefinition, ViewContext, WeekStartDay } from './views/viewDefinition';
 
+// ── Localization ────────────────────────────────────────────────────────────
+export { DEFAULT_MESSAGES } from './core/messages';
+export type { CalendarMessages, CalendarMessagesInput } from './core/messages';
+
 // ── Headless: calendar state and data without UI ────────────────────────────
 export { useHeadlessCalendar, headlessRange } from './headless/useHeadlessCalendar';
 export type { HeadlessCalendar, HeadlessView, UseHeadlessCalendarOptions } from './headless/useHeadlessCalendar';

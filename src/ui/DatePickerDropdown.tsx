@@ -11,10 +11,11 @@
  * to free top-bar real estate at mobile widths. Aligned with the Dispatch
  * board's single-row header pattern.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from './icons';
+import { useMessages } from '../core/messages';
+import { useDateFormat } from '../core/locale';
 
-const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 export interface DatePickerDropdownProps {
   /** Currently active date — drives the visible label + selected highlight. */
@@ -37,6 +38,13 @@ export function DatePickerDropdown({
   currentDate, label, onDateChange, onToday, onPrev, onNext,
   prevShortcut, nextShortcut,
 }: DatePickerDropdownProps) {
+  const msgs = useMessages();
+  const format = useDateFormat();
+  // Abbreviated month names in the calendar's locale.
+  const monthLabels = useMemo(
+    () => Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), 'MMM')),
+    [format],
+  );
   const [open, setOpen] = useState(false);
   // Year shown in the picker grid. Tracks currentDate while closed, but
   // the user can flip years independently while the dropdown is open.
@@ -72,7 +80,7 @@ export function DatePickerDropdown({
       <button
         type="button"
         onClick={onPrev}
-        aria-label="Previous period"
+        aria-label={msgs.previousPeriod}
         {...(prevShortcut ? { 'aria-keyshortcuts': prevShortcut } : {})}
         style={navBtnStyle}
       >
@@ -91,7 +99,7 @@ export function DatePickerDropdown({
       <button
         type="button"
         onClick={onNext}
-        aria-label="Next period"
+        aria-label={msgs.nextPeriod}
         {...(nextShortcut ? { 'aria-keyshortcuts': nextShortcut } : {})}
         style={navBtnStyle}
       >
@@ -100,7 +108,7 @@ export function DatePickerDropdown({
       {open && (
         <div
           role="dialog"
-          aria-label="Pick a month"
+          aria-label={msgs.pickMonth}
           style={{
             position: 'absolute',
             top: 'calc(100% + 4px)',
@@ -115,16 +123,16 @@ export function DatePickerDropdown({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <button type="button" onClick={() => setPickerYear((y) => y - 1)} aria-label="Previous year" style={navBtnStyle}>
+            <button type="button" onClick={() => setPickerYear((y) => y - 1)} aria-label={msgs.previousYear} style={navBtnStyle}>
               <ChevronLeft size={14} aria-hidden="true" />
             </button>
             <span style={{ fontWeight: 700, fontSize: 13 }}>{pickerYear}</span>
-            <button type="button" onClick={() => setPickerYear((y) => y + 1)} aria-label="Next year" style={navBtnStyle}>
+            <button type="button" onClick={() => setPickerYear((y) => y + 1)} aria-label={msgs.nextYear} style={navBtnStyle}>
               <ChevronRight size={14} aria-hidden="true" />
             </button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
-            {MONTH_LABELS.map((m, i) => {
+            {monthLabels.map((m, i) => {
               const isActive = pickerYear === activeYear && i === activeMonth;
               return (
                 <button

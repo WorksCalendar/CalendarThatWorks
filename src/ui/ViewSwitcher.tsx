@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ViewDef } from '../core/calendarViewConfig';
 import styles from './ViewSwitcher.module.css';
+import { useMessages } from '../core/messages';
 
 export interface ViewSwitcherProps {
   readonly views: readonly ViewDef[];
@@ -11,6 +12,7 @@ export interface ViewSwitcherProps {
 }
 
 export function ViewSwitcher({ views, currentView, onViewChange, className }: ViewSwitcherProps) {
+  const msgs = useMessages();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
   // Keep the active tab visible when the switcher is narrow enough to
@@ -29,7 +31,7 @@ export function ViewSwitcher({ views, currentView, onViewChange, className }: Vi
       ref={containerRef}
       className={[styles['root'], className].filter(Boolean).join(' ')}
       role="group"
-      aria-label="Calendar view"
+      aria-label={msgs.calendarView}
     >
       {views.map((v) => {
         const active = v.id === currentView;

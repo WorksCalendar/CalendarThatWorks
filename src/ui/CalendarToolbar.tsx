@@ -24,6 +24,7 @@ import type { FilterField } from '../filters/filterSchema';
 import type { SidebarTab } from './FilterGroupSidebar';
 import type { GroupByInput } from '../hooks/useNormalizedConfig';
 import styles from '../WorksCalendar.module.css';
+import { useMessages } from '../core/messages';
 
 type CalendarHandle = ReturnType<typeof useCalendarSetup>['cal'];
 type OwnerCfgHandle = ReturnType<typeof useOwnerConfig>;
@@ -111,6 +112,7 @@ export default function CalendarToolbar({
   showViewSwitcher = true,
   showTimezonePicker, displayTimezone, onTimezoneChange,
 }: CalendarToolbarProps) {
+  const msgs = useMessages();
   const format = useDateFormat();
   // Voiding refs to unused props so TypeScript doesn't complain about the
   // legacy surface (these props are still accepted to keep the embedder
@@ -136,7 +138,7 @@ export default function CalendarToolbar({
   );
   const dateNavigation = operationsView ? null : (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-      <button type="button" className={styles['todayShortcut']} onClick={cal.goToToday}>Today</button>
+      <button type="button" className={styles['todayShortcut']} onClick={cal.goToToday}>{msgs.today}</button>
       <DatePickerDropdown
         currentDate={cal.currentDate}
         label={getDateLabel(cal.view, cal.currentDate, weekStartDay, format)}
@@ -148,7 +150,7 @@ export default function CalendarToolbar({
         nextShortcut="j ArrowRight"
       />
       {dayWindowable && <DayWindowPills value={cal.dayWindow} onChange={cal.setDayWindow} />}
-      {fetchLoading && <span className={styles['loadingDot']} title="Loading…" aria-label="Loading events" role="status" />}
+      {fetchLoading && <span className={styles['loadingDot']} title={msgs.loading} aria-label={msgs.loadingEvents} role="status" />}
       {calendarTitle && (
         <span className={styles['calendarTitle']} style={{ fontSize: 11, opacity: 0.7 }}>{calendarTitle}</span>
       )}
@@ -168,16 +170,16 @@ export default function CalendarToolbar({
           onChange={(q) => cal.setFilter('search', q || null)}
         />
       )}
-      {devMode && <span className={styles['devBadge']}>Dev</span>}
+      {devMode && <span className={styles['devBadge']}>{msgs.devBadge}</span>}
       {(ownerCfg.isOwner || devMode) && (
         <button
           className={[styles['wandBtn'], editMode && styles['wandBtnActive']].filter(Boolean).join(' ')}
           onClick={() => { setEditMode((v: boolean) => !v); setInlineEditTarget(null); }}
-          aria-label={editMode ? 'Exit edit mode' : 'Enter edit mode — click events to customize them'}
-          title={editMode ? 'Exit edit mode' : 'Customize events'}
+          aria-label={editMode ? msgs.exitEditMode : msgs.enterEditModeDescription}
+          title={editMode ? msgs.exitEditMode : msgs.customizeEvents}
         >
           <Sparkles size={15} aria-hidden="true" />
-          {editMode && <span className={styles['wandBtnLabel']}>Done</span>}
+          {editMode && <span className={styles['wandBtnLabel']}>{msgs.done}</span>}
         </button>
       )}
     </div>
@@ -195,13 +197,13 @@ export default function CalendarToolbar({
 
   const menuItems = [
     ...(ownerCfg.isOwner ? [
-      { label: 'Settings',          sub: 'Calendar config, integrations', onClick: () => ownerCfg.setConfigOpen(true) },
-      { label: 'Themes',            sub: 'Switch palette / appearance',   onClick: () => ownerCfg.openConfigToTab('theme') },
-      { label: 'Advanced settings', sub: 'Smart views, fields, approvals', onClick: () => ownerCfg.openConfigToTab('smartViews') },
+      { label: msgs.settings,          sub: msgs.settingsMenuHint, onClick: () => ownerCfg.setConfigOpen(true) },
+      { label: msgs.themes,            sub: msgs.themesHint,   onClick: () => ownerCfg.openConfigToTab('theme') },
+      { label: msgs.advancedSettings, sub: msgs.advancedSettingsHint, onClick: () => ownerCfg.openConfigToTab('smartViews') },
     ] : []),
-    { label: 'Saved views',        sub: 'Manage your view library',      onClick: () => { setSidebarInitialTab('saved'); setSidebarOpen(true); } },
-    { label: 'Keyboard shortcuts', sub: 'Quick reference',               onClick: () => setHelpOpen(true) },
-    { label: 'Help & feedback',                                          onClick: () => window.open('https://github.com/WorksCalendar/CalendarThatWorks/issues', '_blank', 'noopener') },
+    { label: msgs.savedViews,        sub: msgs.savedViewsHint,      onClick: () => { setSidebarInitialTab('saved'); setSidebarOpen(true); } },
+    { label: msgs.keyboardShortcuts, sub: msgs.keyboardShortcutsHint,               onClick: () => setHelpOpen(true) },
+    { label: msgs.helpFeedback,                                          onClick: () => window.open('https://github.com/WorksCalendar/CalendarThatWorks/issues', '_blank', 'noopener') },
   ];
 
   const arrangedControls = toolbarSlot?.({
@@ -211,7 +213,7 @@ export default function CalendarToolbar({
     primaryActions: primaryActions == null ? null : <div data-wc-actions-in-toolbar>{primaryActions}</div>,
     filters: operationsView ? null : (
       <>
-        <button type="button" onClick={() => { setSidebarInitialTab('focus'); setSidebarOpen(true); }}>Filters</button>
+        <button type="button" onClick={() => { setSidebarInitialTab('focus'); setSidebarOpen(true); }}>{msgs.filters}</button>
         {customFilters}
       </>
     ),

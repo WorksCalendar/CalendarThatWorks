@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import cls from './LeftRail.module.css';
+import { useMessages } from '../core/messages';
 
 export type LeftRailAction = {
   /** Stable identifier (used as React key + the action's payload). */
@@ -35,8 +36,9 @@ export type LeftRailProps = {
  * view picker stays the AppHeader's job.
  */
 export function LeftRail({ actions }: LeftRailProps) {
+  const msgs = useMessages();
   return (
-    <nav className={cls['root']} aria-label="Quick actions">
+    <nav className={cls['root']} aria-label={msgs.quickActions}>
       {actions.map(action => (
         <button
           key={action.id}

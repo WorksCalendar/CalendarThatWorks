@@ -6,6 +6,7 @@ import { exportVisibleEvents } from '../core/calendarViewConfig';
 import type { EmployeeRecord } from '../WorksCalendar.types';
 import type { NormalizedEvent } from '../types/events';
 import type { SidebarTab } from './FilterGroupSidebar';
+import { useMessages } from '../core/messages';
 
 /** Slice of `useOwnerConfig`'s return that the rails need. */
 interface OwnerCfgSlice {
@@ -36,49 +37,50 @@ export function CalendarLeftRail({
   onAddEvent, onAddSchedule, onOpenImport,
   editMode, onToggleEditMode,
 }: CalendarLeftRailProps) {
+  const msgs = useMessages();
   const builtIn: LeftRailAction[] = [
     ...(hasAddButton ? [{
       id: 'wc-add-event',
-      label: 'Add new event',
-      hint: 'Create a new event',
+      label: msgs.addEvent,
+      hint: msgs.addEventHint,
       icon: <Plus size={18} aria-hidden="true" />,
       onClick: onAddEvent,
     }] : []),
     ...(hasAddButton && hasScheduleTemplates ? [{
       id: 'wc-add-schedule',
-      label: 'Add schedule from template',
-      hint: 'Bulk-create events from a template',
+      label: msgs.addSchedule,
+      hint: msgs.addScheduleHint,
       icon: <CalendarPlus size={18} aria-hidden="true" />,
       onClick: onAddSchedule,
     }] : []),
-    { id: 'saved-views', label: 'Saved views', hint: 'Manage your view library', icon: <Bookmark size={18} aria-hidden="true" />, onClick: () => { setSidebarInitialTab('saved'); setSidebarOpen(true); } },
-    { id: 'focus', label: 'Focus filters', hint: 'Narrow the calendar by region, base, role, or category', icon: <Filter size={18} aria-hidden="true" />, onClick: () => { setSidebarInitialTab('focus'); setSidebarOpen(true); } },
+    { id: 'saved-views', label: msgs.savedViews, hint: msgs.savedViewsHint, icon: <Bookmark size={18} aria-hidden="true" />, onClick: () => { setSidebarInitialTab('saved'); setSidebarOpen(true); } },
+    { id: 'focus', label: msgs.focusFilters, hint: msgs.focusFiltersHint, icon: <Filter size={18} aria-hidden="true" />, onClick: () => { setSidebarInitialTab('focus'); setSidebarOpen(true); } },
     ...(hasImport ? [{
       id: 'wc-import',
-      label: 'Import .ics calendar',
-      hint: 'Import events from a .ics file',
+      label: msgs.importIcs,
+      hint: msgs.importIcsHint,
       icon: <Upload size={18} aria-hidden="true" />,
       onClick: onOpenImport,
     }] : []),
     {
       id: 'wc-export',
-      label: 'Export to Excel',
-      hint: 'Download visible events as .xlsx',
+      label: msgs.exportCsv,
+      hint: msgs.exportCsvHint,
       icon: <Download size={18} aria-hidden="true" />,
       onClick: () => { void exportVisibleEvents([...visibleEvents]); },
     },
     ...(ownerCfg.isOwner && onToggleEditMode ? [{
       id: 'wc-edit-mode',
-      label: editMode ? 'Exit edit mode' : 'Enter edit mode',
-      hint: editMode ? 'Stop customizing events' : 'Customize events',
+      label: editMode ? msgs.exitEditMode : msgs.enterEditMode,
+      hint: editMode ? msgs.stopCustomizingEvents : msgs.customizeEvents,
       icon: <Sparkles size={18} aria-hidden="true" />,
       ...(editMode ? { active: true } : {}),
       onClick: onToggleEditMode,
     }] : []),
     ...(ownerCfg.isOwner ? [{
       id: 'settings',
-      label: 'Settings',
-      hint: 'Calendar configuration',
+      label: msgs.settings,
+      hint: msgs.settingsHint,
       icon: <Settings size={18} aria-hidden="true" />,
       onClick: () => ownerCfg.setConfigOpen(true),
     }] : []),
@@ -103,6 +105,7 @@ interface CalendarRightPanelProps {
 export function CalendarRightPanel({
   configuredEmployees, onShiftIds, rightPanelExtras,
 }: CalendarRightPanelProps) {
+  const msgs = useMessages();
   // Only surface the "Crew on shift" section when there's actually a team
   // configured — otherwise an embedder with no employees (e.g. a solo
   // maintenance calendar) is stuck staring at a "No team members
@@ -111,7 +114,7 @@ export function CalendarRightPanel({
   return (
     <RightPanel>
       {hasCrew && (
-        <RightPanelSection title="Crew on shift">
+        <RightPanelSection title={msgs.crewOnShift}>
           <CrewOnShiftList employees={configuredEmployees} onShiftIds={onShiftIds} />
         </RightPanelSection>
       )}

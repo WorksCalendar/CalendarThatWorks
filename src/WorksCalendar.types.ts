@@ -1,4 +1,5 @@
 import type { Locale } from 'date-fns';
+import type { CalendarMessagesInput } from './core/messages';
 import type { ReactNode } from 'react';
 import type { LeftRailAction } from './ui/LeftRail';
 import type { FocusChipDef } from './ui/FocusChips';
@@ -238,6 +239,13 @@ export type WorksCalendarProps = {
    * `weekStartDay` alongside it if the locale's weeks start on Monday.
    */
   locale?: Locale;
+  /**
+   * Interface text overrides (any subset of the English defaults, see
+   * `DEFAULT_MESSAGES`). Covers the toolbar, menus, rails, date picker,
+   * search, the five core views and the event hover card; `viewLabels`
+   * renames views by id. Keep the object stable (module constant or memo).
+   */
+  messages?: CalendarMessagesInput;
   /**
    * Local development escape hatch. When `true`, the calendar treats the
    * current user as an owner regardless of `role` — every role/permission

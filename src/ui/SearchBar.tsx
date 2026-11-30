@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Search, X } from './icons';
 import styles from '../WorksCalendar.module.css';
+import { useMessages } from '../core/messages';
 
 export interface SearchBarProps {
   value: string;
@@ -9,6 +10,7 @@ export interface SearchBarProps {
 }
 
 export default function SearchBar({ value, onChange, placeholder = 'Search events…' }: SearchBarProps) {
+  const msgs = useMessages();
   const [localValue, setLocalValue] = useState(value);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -43,7 +45,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Search event
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        aria-label="Search events"
+        aria-label={msgs.searchEvents}
         autoComplete="off"
         spellCheck={false}
       />
@@ -52,8 +54,8 @@ export default function SearchBar({ value, onChange, placeholder = 'Search event
           type="button"
           className={styles['searchBarClear']}
           onClick={handleClear}
-          aria-label="Clear search"
-          title="Clear"
+          aria-label={msgs.clearSearch}
+          title={msgs.clear}
         >
           <X size={12} aria-hidden="true" />
         </button>
