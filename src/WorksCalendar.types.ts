@@ -9,6 +9,7 @@ import type { ViewId } from './core/viewScope';
 import type { CalendarViewEvent } from './types/ui';
 import type { WorksCalendarEvent } from './types/events';
 import type { SupabaseRealtimeClientLike } from './hooks/useRealtimeEvents';
+import type { CalendarViewDefinition } from './views/viewDefinition';
 import type { DispatchMissionCandidate, DispatchMissionReadiness } from './views/DispatchView';
 import type { ResourcePool } from 'works-calendar-engine';
 import type { CascadeConfig } from './ui/CascadePanel';
@@ -22,7 +23,8 @@ export type DispatchEvaluator = (
   asOf: Date,
 ) => DispatchMissionReadiness;
 
-export type CalendarView = ViewId;
+/** A built-in view id, or the id of a custom view passed via `views`. */
+export type CalendarView = ViewId | (string & {});
 export type CalendarRole = 'admin' | 'user' | 'readonly';
 
 export type CalendarLayoutPreset = 'classic' | 'compact' | 'operations';
@@ -359,6 +361,13 @@ export type WorksCalendarProps = {
    */
   showSetupLanding?: boolean;
   initialView?: CalendarView;
+  /**
+   * The views to offer, in switcher order. `Calendar` defaults to Month,
+   * Week, Day, Agenda and Schedule; `WorksCalendar` to every built-in view.
+   * Define view objects outside components (or memoize them) so they keep a
+   * stable identity across renders.
+   */
+  views?: readonly CalendarViewDefinition[];
   weekStartDay?: 0 | 1;
   groupBy?: GroupByInput;
   sort?: SortConfig | SortConfig[];

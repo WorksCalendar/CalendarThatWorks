@@ -106,3 +106,8 @@ export type {
   InvoiceLineItemsOptions,
   InvoiceQuantitySource,
 } from '../export/invoiceExport';
+
+// ── Views ───────────────────────────────────────────────────────────────────
+/** Asset timeline and per-location Gantt views for `<Calendar views={[…]}>`. */
+export { assetsView } from '../views/defs/assets';
+export { baseView } from '../views/defs/base';

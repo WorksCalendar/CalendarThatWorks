@@ -290,6 +290,33 @@ features are separate entries, so apps only ship what they import:
 | `works-calendar/setup`     | Setup wizard and industry profile presets                   |
 | `works-calendar/xlsx`      | Excel export (install `exceljs`)                            |
 
+### Choosing views
+
+`WorksCalendar` includes every built-in view. `Calendar` is the same component
+but offers only the views you give it (default: Month, Week, Day, Agenda,
+Schedule), so apps don't ship the operations views unless they use them:
+
+```jsx
+import { Calendar, monthView, weekView } from 'works-calendar';
+import { dispatchView } from 'works-calendar/dispatch';
+
+// A view is { id, label, render(ctx) }. Define it outside your component.
+const listView = {
+  id: 'list',
+  label: 'List',
+  render: (ctx) => (
+    <ul>{ctx.events.map((e) => <li key={e.id} onClick={() => ctx.onEventClick(e)}>{e.title}</li>)}</ul>
+  ),
+};
+
+<Calendar events={events} views={[monthView, weekView, listView, dispatchView]} />;
+```
+
+`ctx` also carries `currentDate`, `setCurrentDate`, `onDateSelect`,
+`weekStartDay` and profile `labels`; an optional `range(date)` on the view sets
+the window passed to `fetchEvents`. See `CalendarViewDefinition` /
+`ViewContext` in the type definitions.
+
 ## Release & project status
 
 - [Release readiness checklist](./docs/release-readiness.md)

@@ -24,9 +24,13 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 // Budgets (gzip KB). Raise deliberately, in the same change that grows the
 // bundle, so growth is always a visible decision.
 const FIXTURES = {
-  'calendar (WorksCalendar only)': {
+  'WorksCalendar (all views)': {
     code: `import { WorksCalendar } from 'works-calendar'; console.log(WorksCalendar);`,
     budget: { eager: 110, total: 240 },
+  },
+  'Calendar (core views only)': {
+    code: `import { Calendar } from 'works-calendar'; console.log(Calendar);`,
+    budget: { eager: 110, total: 205 },
   },
   'headless util (parseICS only)': {
     code: `import { parseICS } from 'works-calendar'; console.log(parseICS);`,
@@ -92,8 +96,12 @@ async function measure(code) {
       .filter((c) => eager.has(c.fileName))
       .flatMap((c) => Object.entries(c.modules))
       .map(([id, m]) => [id.replace(`${root}/dist/`, ''), m.renderedLength]);
+    const lazyChunks = chunks
+      .filter((c) => !eager.has(c.fileName))
+      .map((c) => [(c.facadeModuleId ?? c.fileName).replace(`${root}/dist/`, ''), gz(c)]);
     return {
       modules,
+      lazyChunks,
       eager: chunks.filter((c) => eager.has(c.fileName)).reduce((n, c) => n + gz(c), 0),
       total: chunks.reduce((n, c) => n + gz(c), 0),
     };
@@ -118,6 +126,12 @@ for (const [name, { code, budget }] of Object.entries(FIXTURES)) {
     const top = size.modules.sort((a, b) => b[1] - a[1]).slice(0, 25);
     console.log(`\n${name} — largest eager modules (minified, pre-gzip):`);
     for (const [id, len] of top) console.log(`  ${(len / 1024).toFixed(1).padStart(7)} KB  ${id}`);
+    if (size.lazyChunks.length) {
+      console.log(`  lazy chunks (gzip), by the module they load:`);
+      for (const [id, len] of size.lazyChunks.sort((a, b) => b[1] - a[1]).slice(0, 15)) {
+        console.log(`  ${(len / 1024).toFixed(1).padStart(7)} KB  ${id}`);
+      }
+    }
   }
   console.log(
     `${name.padEnd(34)} eager ${kb(size.eager).padStart(9)} / ${budget.eager} KB   ` +

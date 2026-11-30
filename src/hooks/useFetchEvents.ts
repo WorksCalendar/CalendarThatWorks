@@ -52,6 +52,8 @@ export function useFetchEvents<T>(
   view: string,
   currentDate: Date,
   weekStartDay: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0,
+  /** A view-supplied range; overrides the built-in per-view ranges. */
+  rangeOverride?: (date: Date, weekStartDay: 0 | 1 | 2 | 3 | 4 | 5 | 6) => { start: Date; end: Date },
 ): {
   fetchedEvents: T[];
   loading: boolean;
@@ -64,8 +66,8 @@ export function useFetchEvents<T>(
 
   // Stable range key so the effect only fires when the range actually changes
   const range = useMemo(
-    () => visibleRange(view, currentDate, weekStartDay),
-    [view, currentDate, weekStartDay],
+    () => rangeOverride ? rangeOverride(currentDate, weekStartDay) : visibleRange(view, currentDate, weekStartDay),
+    [view, currentDate, weekStartDay, rangeOverride],
   );
 
   useEffect(() => {

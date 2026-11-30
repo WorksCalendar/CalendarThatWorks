@@ -8,7 +8,8 @@ import { normalizeEvents } from 'works-calendar-engine';
 import { useCalendarEngine } from './useCalendarEngine';
 import { useTabScopedEvents } from './useTabScopedEvents';
 import { shiftEmployeeIdsAt } from './useShiftOverlap';
-import { viewRange, ALL_VIEWS } from '../core/calendarViewConfig';
+import { viewRange } from '../core/calendarViewConfig';
+import type { CalendarViewDefinition } from '../views/viewDefinition';
 import { applyFilters, getCategories, getResources } from '../filters/filterEngine';
 import { sortEvents } from '../core/sortEngine';
 import { viewScopedSchema } from '../filters/filterSchema';
@@ -46,6 +47,14 @@ export interface UseCalendarDataPipelineInput {
   schema: FilterField[];
   activeSort: SortConfig[] | null;
   initialView: string | undefined;
+  /** The views this calendar offers. */
+  viewDefs: readonly CalendarViewDefinition[];
+  /**
+   * WorksCalendar behaviour: hide views that aren't `alwaysOn` unless the
+   * owner config lists them in `display.enabledViews`. Calendar shows every
+   * view it is given.
+   */
+  respectEnabledViews: boolean;
 }
 
 /**
@@ -58,7 +67,7 @@ export interface UseCalendarDataPipelineInput {
  *      calendarId (`isNewCalendar`); prevents re-applying on every user navigation.
  *   3. The current `calView` — if still enabled (no change needed).
  *   4. `configDefault` as a general invalid-view fallback (even after initial application).
- *   5. `'month'` (always-on view, guaranteed to exist).
+ *   5. `'month'` if offered, else the first view.
  *
  * When `isNewCalendar` is false the caller has already done the initial
  * resolution: we only need to recover from an invalid current view, so we
@@ -82,7 +91,9 @@ export function resolveActiveView({
     if (configDefault && enabledIds.has(configDefault)) return configDefault;
     if (enabledIds.has(calView)) return calView;
   }
-  return configDefault && enabledIds.has(configDefault) ? configDefault : 'month';
+  if (configDefault && enabledIds.has(configDefault)) return configDefault;
+  // Month when available (always, for WorksCalendar); otherwise the first view.
+  return enabledIds.has('month') ? 'month' : (enabledIds.values().next().value ?? 'month');
 }
 
 export function useCalendarDataPipeline({
@@ -92,14 +103,16 @@ export function useCalendarDataPipeline({
   rawPools, businessHours, blockedWindows, onPoolsChange,
   configuredEmployees, effectiveAssets, selectedBaseIds,
   assetRequestCategories, categoriesConfig, schema, activeSort, initialView,
+  viewDefs, respectEnabledViews,
 }: UseCalendarDataPipelineInput) {
+  const customRange = viewDefs.find((v) => v.id === cal.view)?.range;
   const range = useMemo(
-    () => viewRange(cal.view, cal.currentDate, weekStartDay),
-    [cal.view, cal.currentDate, weekStartDay],
+    () => customRange ? customRange(cal.currentDate, weekStartDay) : viewRange(cal.view, cal.currentDate, weekStartDay),
+    [cal.view, cal.currentDate, weekStartDay, customRange],
   );
 
   const { fetchedEvents, loading: fetchLoading } = useFetchEvents(
-    fetchEvents, cal.view, cal.currentDate, weekStartDay,
+    fetchEvents, cal.view, cal.currentDate, weekStartDay, customRange,
   );
 
   const sourceStore = useSourceStore(calendarId);
@@ -172,14 +185,14 @@ export function useCalendarDataPipeline({
 
   const VIEWS = useMemo(() => {
     const enabled = new Set<string>(ownerCfg.config?.['display']?.enabledViews ?? []);
-    return ALL_VIEWS
-      .filter(v => v.alwaysOn || enabled.has(v.id))
+    return viewDefs
+      .filter(v => !respectEnabledViews || v.alwaysOn || enabled.has(v.id))
       .map(v => {
         if (v.id === 'base')   return { ...v, label: locationLabel };
         if (v.id === 'assets') return { ...v, label: `${assetsLabel}s` };
         return v;
       });
-  }, [ownerCfg.config?.['display']?.enabledViews, locationLabel, assetsLabel]);
+  }, [viewDefs, respectEnabledViews, ownerCfg.config?.['display']?.enabledViews, locationLabel, assetsLabel]);
 
   // Tracks the calendarId for which the initial view was last resolved.
   // Using the calendarId (not a boolean) means a switch to a different

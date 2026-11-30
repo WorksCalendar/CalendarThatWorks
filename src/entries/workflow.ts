@@ -54,3 +54,7 @@ export type {
   BookingLifecyclePayload, AssignmentLifecyclePayload,
   EventBusPayload, EventBusHandler, EventBusUnsubscribe, EventBusOptions,
 } from 'works-calendar-engine';
+
+// ── View ────────────────────────────────────────────────────────────────────
+/** Approval queue view for `<Calendar views={[…]}>`. */
+export { requestsView } from '../views/defs/requests';

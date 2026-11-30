@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { opAnnouncement, viewRange, ALL_VIEWS } from '../calendarViewConfig';
+import { opAnnouncement, viewRange } from '../calendarViewConfig';
+import { allBuiltinViews as ALL_VIEWS } from '../../views/defs/all';
 
 // ─── opAnnouncement ───────────────────────────────────────────────────────────
 
@@ -114,14 +115,14 @@ describe('ALL_VIEWS', () => {
 
   it('day view is not alwaysOn', () => {
     const day = ALL_VIEWS.find(v => v.id === 'day');
-    expect(day!.alwaysOn).toBe(false);
+    expect(day!.alwaysOn).toBeFalsy();
   });
 
   it('all views have id, label, and group', () => {
     for (const view of ALL_VIEWS) {
       expect(view.id).toBeTruthy();
       expect(view.label).toBeTruthy();
-      expect(['calendar', 'operations']).toContain(view.group);
+      expect(['calendar', 'operations']).toContain(view.group ?? 'calendar');
     }
   });
 });

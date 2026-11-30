@@ -49,3 +49,8 @@ export type {
   GeoConflictRule, GeoTravelFeasibilityRule,
   GeoEventInput, GeoConflictViolation,
 } from 'works-calendar-engine';
+
+// ── Views ───────────────────────────────────────────────────────────────────
+/** Dispatch board and resource planner views for `<Calendar views={[…]}>`. */
+export { dispatchView } from '../views/defs/dispatch';
+export { plannerView } from '../views/defs/planner';

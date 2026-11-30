@@ -41,6 +41,10 @@ support that actually works.
 
 ### Fixed
 
+- Omitting the `events` prop (e.g. loading only through `fetchEvents`) used a
+  fresh `[]` default on every render, defeating memoization downstream; in the
+  test DOM the calendar never settled. Omitted array/object props now share
+  constant defaults.
 - **React 19.** The build bundled React 18's `react/jsx-runtime`, so the
   calendar crashed under React 19 (`Cannot read properties of undefined
   (reading 'ReactCurrentOwner')`). All dependencies are now external.
@@ -61,6 +65,16 @@ support that actually works.
 
 ### Added
 
+- **`Calendar` and view plugins.** `Calendar` renders exactly the views passed
+  in its new `views` prop (default: Month, Week, Day, Agenda, Schedule), so
+  apps that don't use the operations views no longer ship them (~33 KB gzip
+  less than `WorksCalendar`). A view is `{ id, label, render(ctx), range? }`;
+  custom views receive a `ViewContext` with the filtered events, the focus
+  date, selection/click handlers and labels. Built-in views are exported as
+  `monthView`, `weekView`, `dayView`, `agendaView`, `scheduleView` (root),
+  `assetsView` / `baseView` (`/resources`), `dispatchView` / `plannerView`
+  (`/dispatch`) and `requestsView` (`/workflow`). `WorksCalendar` is unchanged
+  and also accepts `views`.
 - `createNextHandler` (server-side REST endpoint for `RestAdapter`) and
   `useSyncedCalendar` are exported from `works-calendar/adapters`. Both were
   documented but not reachable from the package.

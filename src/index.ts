@@ -3,9 +3,11 @@
  * around it. Domain features are opt-in entry points:
  *
  *   works-calendar/adapters   backend adapters (REST, Supabase, ICS, …) + sync
- *   works-calendar/workflow   approvals, workflow DSL, notification channels
- *   works-calendar/resources  pools, requirements, holds, maintenance, billing
- *   works-calendar/dispatch   mission cards, travel-time modelling, geo rules
+ *   works-calendar/workflow   approvals, workflow DSL, channels; requestsView
+ *   works-calendar/resources  pools, requirements, holds, maintenance, billing;
+ *                             assetsView, baseView
+ *   works-calendar/dispatch   mission cards, travel-time modelling, geo rules;
+ *                             dispatchView, plannerView
  *   works-calendar/setup      setup wizard + industry profile presets
  *   works-calendar/xlsx       Excel export (needs the optional exceljs peer)
  */
@@ -16,8 +18,17 @@ import './styles/corporate.css';
 // ── Versioned event schema, converters and engine helpers ───────────────────
 export * from './api/v1/index';
 
-// ── Calendar component ──────────────────────────────────────────────────────
+// ── Calendar components ─────────────────────────────────────────────────────
+// `Calendar` ships only the views you give it (default: the five below).
+// `WorksCalendar` includes every built-in view, domain ones too.
+export { Calendar }                       from './Calendar.tsx';
 export { WorksCalendar }                  from './WorksCalendar.tsx';
+
+// ── Views ───────────────────────────────────────────────────────────────────
+export {
+  monthView, weekView, dayView, agendaView, scheduleView, coreViews,
+} from './views/defs/core';
+export type { CalendarViewDefinition, ViewContext, WeekStartDay } from './views/viewDefinition';
 export type {
   CalendarEventContentOptions,
   CalendarLayoutPreset,
