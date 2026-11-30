@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check } from './icons';
 import styles from './SavedFlash.module.css';
 
 export type SavedFlashProps = {

@@ -6,7 +6,10 @@ import type { SortConfig } from './types/grouping.ts';
 import type { FilterField } from './filters/filterSchema';
 import type { LocationData, LocationProvider } from './types/assets';
 import type { ViewId } from './core/viewScope';
+import type { CalendarViewEvent } from './types/ui';
 import type { WorksCalendarEvent } from './types/events';
+import type { SupabaseRealtimeClientLike } from './hooks/useRealtimeEvents';
+import type { CalendarViewDefinition } from './views/viewDefinition';
 import type { DispatchMissionCandidate, DispatchMissionReadiness } from './views/DispatchView';
 import type { ResourcePool } from 'works-calendar-engine';
 import type { CascadeConfig } from './ui/CascadePanel';
@@ -20,8 +23,35 @@ export type DispatchEvaluator = (
   asOf: Date,
 ) => DispatchMissionReadiness;
 
-export type CalendarView = ViewId;
+/** A built-in view id, or the id of a custom view passed via `views`. */
+export type CalendarView = ViewId | (string & {});
 export type CalendarRole = 'admin' | 'user' | 'readonly';
+
+export type CalendarLayoutPreset = 'classic' | 'compact' | 'operations';
+
+export type CalendarToolbarSlots = {
+  dateNavigation: ReactNode;
+  viewSwitcher: ReactNode;
+  filters: ReactNode;
+  actions: ReactNode;
+  primaryActions: ReactNode;
+};
+
+export type CalendarLayoutSlots = {
+  /** Arrange the built-in toolbar controls. Keep a node to preserve its existing behavior. */
+  toolbar?: (controls: CalendarToolbarSlots, api: CalendarApi) => ReactNode;
+  /** Pass the quick actions to the toolbar slot in place of the shell rail. */
+  placePrimaryActionsInToolbar?: boolean;
+  /** Wrap or replace the built-in quick actions or context panel. */
+  primaryActions?: (content: ReactNode, api: CalendarApi) => ReactNode;
+  sidePanel?: (content: ReactNode, api: CalendarApi) => ReactNode;
+};
+
+export type CalendarEventContentOptions = {
+  readonly view: 'month' | 'week' | 'day' | 'agenda' | 'schedule' | 'base' | 'assets';
+  readonly isCompact: boolean;
+  readonly color: string | undefined;
+};
 
 export type ScheduleInstantiationLimits = {
   previewMax?: number;
@@ -220,8 +250,12 @@ export type WorksCalendarProps = {
   onDateSelect?: (start: Date, end: Date, resourceId?: string) => void;
   onViewChange?: (view: CalendarView) => void;
   enableApprovalFlowsTab?: boolean;
-  supabaseUrl?: string;
-  supabaseKey?: string;
+  /**
+   * A Supabase client you create (`createClient(url, anonKey)`), used for
+   * realtime event updates on `supabaseTable`. The calendar never imports
+   * `@supabase/supabase-js` itself. Enable Row-Level Security on the table.
+   */
+  supabaseClient?: SupabaseRealtimeClientLike;
   supabaseTable?: string;
   supabaseFilter?: string;
   role?: CalendarRole;
@@ -244,6 +278,8 @@ export type WorksCalendarProps = {
   theme?: string;
   colorRules?: UnknownRecord[];
   businessHours?: UnknownRecord;
+  /** Override the event title content with non-interactive markup. Return null to use the title. */
+  renderEventContent?: (event: CalendarViewEvent, options: CalendarEventContentOptions) => ReactNode;
   renderEvent?: (event: WorksCalendarEvent, context?: UnknownRecord) => ReactNode;
   renderHoverCard?: (event: WorksCalendarEvent, onClose: () => void) => ReactNode;
   renderToolbar?: (api: CalendarApi) => ReactNode;
@@ -296,11 +332,11 @@ export type WorksCalendarProps = {
    * then to `true` (full chrome). Pass `false` to force a region off
    * regardless of the saved config — e.g. embedding the calendar inside a
    * host that already provides its own toolbar or side navigation.
-   *
-   * Note: a view that "owns its chrome" (e.g. Dispatch) still suppresses the
-   * host toolbar/rails on its own; these props only widen what's hidden.
+
    */
   showToolbar?: boolean;
+  layoutPreset?: CalendarLayoutPreset;
+  layoutSlots?: CalendarLayoutSlots;
   /** Show the left icon rail (Add / Saved views / Focus / Settings). */
   showLeftRail?: boolean;
   /** Show the right panel (region map + crew on shift). */
@@ -325,6 +361,13 @@ export type WorksCalendarProps = {
    */
   showSetupLanding?: boolean;
   initialView?: CalendarView;
+  /**
+   * The views to offer, in switcher order. `Calendar` defaults to Month,
+   * Week, Day, Agenda and Schedule; `WorksCalendar` to every built-in view.
+   * Define view objects outside components (or memoize them) so they keep a
+   * stable identity across renders.
+   */
+  views?: readonly CalendarViewDefinition[];
   weekStartDay?: 0 | 1;
   groupBy?: GroupByInput;
   sort?: SortConfig | SortConfig[];

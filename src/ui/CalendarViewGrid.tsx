@@ -1,17 +1,8 @@
-import { lazy, Suspense } from 'react';
-import type { ReactNode, MutableRefObject, ComponentProps } from 'react';
+import { Suspense } from 'react';
+import type { ReactNode, MutableRefObject } from 'react';
 import ActiveFilterStrip from './ActiveFilterStrip';
-import MonthView from '../views/MonthView';
-import WeekView from '../views/WeekView';
-import ScheduleView from '../views/ScheduleView';
-
-const DayView         = lazy(() => import('../views/DayView'));
-const AgendaView      = lazy(() => import('../views/AgendaView'));
-const AssetsView      = lazy(() => import('../views/AssetsView'));
-const BaseGanttView   = lazy(() => import('../views/BaseGanttView'));
-const DispatchView    = lazy(() => import('../views/DispatchView'));
-const PlannerView     = lazy(() => import('../views/PlannerView'));
-const RequestQueueView = lazy(() => import('../views/RequestQueueView'));
+import type { CalendarViewDefinition, ViewContext, WeekStartDay } from '../views/viewDefinition';
+import { BUILTIN_CONTEXT, type BuiltinViewContext } from '../views/defs/builtinContext';
 import styles from '../WorksCalendar.module.css';
 import type { CalObject } from '../hooks/useCalendarSetup';
 import type { OwnerCfgHandle } from '../hooks/useOwnerConfig';
@@ -137,36 +128,18 @@ export interface CalendarViewGridProps {
   /** Ready-to-render view switcher node, passed to chrome-owning views
    *  so they can slot it into their own header. */
   viewSwitcher?: ReactNode;
+  /** The views this calendar can show; the one matching `cal.view` renders. */
+  viewDefs: readonly CalendarViewDefinition[];
 }
 
-export default function CalendarViewGrid({
-  cal, ownerCfg, perms, schema, filterBarSchema: _filterBarSchema,
-  sidebarOpen, setSidebarOpen, sidebarGroupLevels,
-  hasAddButton, hasScheduleTemplates, hasImport, profileLabels,
-  visibleScheduleTemplates, onScheduleTemplateAnalytics,
-  visibleEvents, expandedEvents, approvalRequestEvents, isEmpty, emptyState,
-  sharedViewProps, swipeAreaRef, lastClickCoordsRef, editMode,
-  activeGroupBy, activeSort, activeShowAllGroups,
-  configuredEmployees, effectiveAssets, configuredBases, configuredRegions,
-  locationLabel, assetsLabel, selectedBaseIds, setSelectedBaseIds,
-  categoriesConfig, rawPools, strictAssetFiltering, resolveResourceLabel,
-  activeAssetsZoom, setActiveAssetsZoom, activeAssetsCollapsed, setActiveAssetsCollapsed,
-  effectiveLocationProvider, renderAssetLocation, renderPoolLocation, renderAssetBadges,
-  dispatchMissions, dispatchEvaluator, onDispatchAssign, getRouteWaypoints, onApprovalAction, canRequestAsset,
-  setFormEvent, setScheduleOpen, setImportOpen, setAssetRequestOpen, setActiveGroupBy,
-  handleClearFilters, handleScheduleDateSelect, handlePoolDateSelect,
-  handleEmployeeAddInternal, handleEmployeeDeleteInternal, handleShiftStatusChange,
-  handleCoverageAssign, handleEmployeeAction, handleEventClick,
-  viewOwnsChrome, viewSwitcher,
-}: CalendarViewGridProps) {
-  // Suppress these calls to unused props (sub-toolbar + filter-strip were
-  // removed in favor of single-band header + left-rail actions, but the
-  // prop interface stays stable for the embedder API).
-  void hasAddButton; void hasScheduleTemplates; void hasImport;
-  void profileLabels; void visibleScheduleTemplates; void onScheduleTemplateAnalytics;
-  void sidebarOpen; void setSidebarOpen; void sidebarGroupLevels;
-  void setFormEvent; void setScheduleOpen; void setImportOpen;
-  void handleClearFilters;
+export default function CalendarViewGrid(props: CalendarViewGridProps) {
+  // Most props are read by the view definitions (views/defs/*) through the
+  // built-in view context; the grid itself only needs the pane plumbing.
+  const {
+    cal, schema, handleClearFilters,
+    isEmpty, emptyState, swipeAreaRef, lastClickCoordsRef, editMode,
+    viewOwnsChrome, viewDefs,
+  } = props;
   return (
     <div className={styles['mainPane']} data-wc-chrome={viewOwnsChrome ? 'view-owned' : undefined}>
       <div className={styles['calendarCard']} data-wc-chrome={viewOwnsChrome ? 'view-owned' : undefined}>
@@ -190,124 +163,28 @@ export default function CalendarViewGrid({
             <div className={styles['emptyStateWrap']}>{emptyState}</div>
           ) : (
             <Suspense fallback={null}>
-              {/* Cast: SharedViewProps uses NormalizedEvent callbacks; the time-grid views use their own internal event aliases */}
-              {cal.view === 'month'    && <MonthView    {...(sharedViewProps as unknown as ComponentProps<typeof MonthView>)} />}
-              {cal.view === 'week'     && <WeekView     {...(sharedViewProps as unknown as ComponentProps<typeof WeekView>)} />}
-              {cal.view === 'day'      && <DayView      {...(sharedViewProps as unknown as ComponentProps<typeof DayView>)} />}
-              {cal.view === 'agenda'   && <AgendaView {...({
-                currentDate: cal.currentDate,
-                events: visibleEvents,
-                onEventClick: handleEventClick,
-                onEventGroupChange: sharedViewProps.onEventGroupChange,
-                groupBy: activeGroupBy,
-                sort: activeSort,
-                showAllGroups: activeShowAllGroups,
-                employees: configuredEmployees,
-              } as unknown as ComponentProps<typeof AgendaView>)} />}
-              {cal.view === 'schedule' && (
-                <ScheduleView
-                  currentDate={cal.currentDate}
-                  events={visibleEvents}
-                  onEventClick={handleEventClick as unknown as (ev: unknown) => void}
-                  onEventGroupChange={sharedViewProps.onEventGroupChange as unknown as ComponentProps<typeof ScheduleView>['onEventGroupChange']}
-                  onDateSelect={handleScheduleDateSelect as unknown as ComponentProps<typeof ScheduleView>['onDateSelect']}
-                  employees={configuredEmployees as unknown as ComponentProps<typeof ScheduleView>['employees']}
-                  onEmployeeAdd={perms.canManagePeople ? handleEmployeeAddInternal : undefined}
-                  onEmployeeDelete={perms.canManagePeople ? handleEmployeeDeleteInternal as unknown as ComponentProps<typeof ScheduleView>['onEmployeeDelete'] : undefined}
-                  onShiftStatusChange={handleShiftStatusChange as unknown as ComponentProps<typeof ScheduleView>['onShiftStatusChange']}
-                  onCoverageAssign={handleCoverageAssign as unknown as ComponentProps<typeof ScheduleView>['onCoverageAssign']}
-                  onEmployeeAction={handleEmployeeAction as unknown as ComponentProps<typeof ScheduleView>['onEmployeeAction']}
-                  groupBy={activeGroupBy}
-                  sort={activeSort}
-                  roles={(ownerCfg.config.team?.roles as unknown as string[] | undefined) ?? []}
-                  bases={(ownerCfg.config.team?.bases as unknown as Array<{ id: string; name: string }> | undefined) ?? []}
-                  dayWindow={cal.dayWindow}
-                />
-              )}
-              {cal.view === 'base' && (
-                <BaseGanttView {...({
-                  currentDate: cal.currentDate,
-                  events: visibleEvents,
-                  onEventClick: handleEventClick,
-                  employees: configuredEmployees,
-                  assets: effectiveAssets ?? [],
-                  bases: configuredBases,
-                  regions: configuredRegions,
-                  locationLabel,
-                  assetsLabel,
-                  selectedBaseIds,
-                  onBaseSelectionChange: setSelectedBaseIds,
-                  dayWindow: cal.dayWindow,
-                } as unknown as ComponentProps<typeof BaseGanttView>)} />
-              )}
-              {cal.view === 'assets' && (
-                <AssetsView
-                  currentDate={cal.currentDate}
-                  events={visibleEvents}
-                  onEventClick={handleEventClick as unknown as (ev: unknown) => void}
-                  onDateSelect={handleScheduleDateSelect as unknown as ComponentProps<typeof AssetsView>['onDateSelect']}
-                  onPoolDateSelect={handlePoolDateSelect as unknown as ComponentProps<typeof AssetsView>['onPoolDateSelect']}
-                  groupBy={activeGroupBy}
-                  onGroupByChange={setActiveGroupBy}
-                  categoriesConfig={(categoriesConfig ?? ownerCfg.config.categoriesConfig) as unknown as ComponentProps<typeof AssetsView>['categoriesConfig']}
-                  assets={effectiveAssets as unknown as ComponentProps<typeof AssetsView>['assets']}
-                  pools={rawPools ?? []}
-                  strictAssetFiltering={strictAssetFiltering}
-                  resolveResourceLabel={resolveResourceLabel}
-                  zoomLevel={activeAssetsZoom}
-                  onZoomChange={setActiveAssetsZoom}
-                  collapsedGroups={activeAssetsCollapsed}
-                  onCollapsedGroupsChange={setActiveAssetsCollapsed}
-                  locationProvider={effectiveLocationProvider}
-                  renderAssetLocation={renderAssetLocation}
-                  renderPoolLocation={renderPoolLocation}
-                  renderAssetBadges={renderAssetBadges}
-                  onEditAssets={ownerCfg.isOwner ? () => ownerCfg.openConfigToTab('assets') : undefined}
-                  onRequestAsset={canRequestAsset ? () => setAssetRequestOpen(true) : undefined}
-                  approvalsConfig={ownerCfg.config.approvals}
-                  onApprovalAction={onApprovalAction as unknown as ComponentProps<typeof AssetsView>['onApprovalAction']}
-                  label={assetsLabel}
-                  dayWindow={cal.dayWindow}
-                />
-              )}
-              {cal.view === 'dispatch' && (
-                <DispatchView {...({
-                  events: expandedEvents,
-                  employees: configuredEmployees,
-                  assets: effectiveAssets ?? [],
-                  bases: configuredBases,
-                  locationLabel,
-                  label: assetsLabel,
-                  onEventClick: handleEventClick,
-                  missions: dispatchMissions,
-                  evaluateForMission: dispatchEvaluator,
-                  onAssign: onDispatchAssign,
-                  // Share `cal.currentDate` with the dispatch board so the
-                  // calendar's source of truth flows both ways — scrubbing
-                  // the dispatch slider updates the date that Month / Week /
-                  // Day all read from, and vice-versa.
-                  currentDate: cal.currentDate,
-                  onCurrentDateChange: cal.setCurrentDate,
-                  getRouteWaypoints,
-                  onAsOfChange: cal.setCurrentDate,
-                  viewSwitcher,
-                } as unknown as ComponentProps<typeof DispatchView>)} />
-              )}
-              {cal.view === 'planner' && (
-                <PlannerView viewSwitcher={viewSwitcher} />
-              )}
-              {cal.view === 'requests' && (
-                <RequestQueueView
-                  events={approvalRequestEvents as unknown as ComponentProps<typeof RequestQueueView>['events']}
-                  approvalsConfig={ownerCfg.config.approvals}
-                  onApprovalAction={onApprovalAction as unknown as ComponentProps<typeof RequestQueueView>['onApprovalAction']}
-                  onEventClick={handleEventClick as unknown as ComponentProps<typeof RequestQueueView>['onEventClick']}
-                />
-              )}
+              {renderView(viewDefs.find((v) => v.id === cal.view), props)}
             </Suspense>
           )}
         </div>
       </div>
     </div>
   );
+}
+
+function renderView(def: CalendarViewDefinition | undefined, grid: CalendarViewGridProps): ReactNode {
+  if (!def) return null;
+  const { cal, sharedViewProps } = grid;
+  const ctx: ViewContext & BuiltinViewContext = {
+    currentDate: cal.currentDate,
+    setCurrentDate: cal.setCurrentDate,
+    events: grid.visibleEvents,
+    onEventClick: grid.handleEventClick,
+    onDateSelect: (start, end, resourceId) => sharedViewProps.onDateSelect?.(start, end, resourceId),
+    weekStartDay: (sharedViewProps.weekStartDay ?? 0) as WeekStartDay,
+    labels: grid.profileLabels,
+    viewSwitcher: grid.viewSwitcher ?? null,
+    [BUILTIN_CONTEXT]: grid,
+  };
+  return def.render(ctx);
 }

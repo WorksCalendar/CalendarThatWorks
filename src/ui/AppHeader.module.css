@@ -129,3 +129,8 @@
   font-size: 11px;
   color: var(--wc-text-muted);
 }
+
+@container worksCalendar (max-width: 480px) {
+  .root { gap: 6px; }
+  .left { flex: 1 0 100%; }
+}

@@ -1,43 +1,94 @@
-/*
- * AppShell — three-column shell scaffold.
- *
- * PR 1 foundation only. Header sits above a body row; left rail and right
- * panel are slot-optional and render nothing (zero width) when their props
- * are undefined. With only header + main the visual layout collapses to the
- * same vertical stack the calendar used pre-AppShell — no surrounding
- * styling changes for this PR.
- */
-
-.shell {
+.shell,
+.body,
+.workspace,
+.main {
+  display: flex;
   flex: 1;
   min-height: 0;
-  display: flex;
+  min-width: 0;
+}
+
+.shell,
+.main,
+.headerBand {
   flex-direction: column;
 }
 
 .headerBand {
-  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
+  flex-shrink: 0;
 }
 
 .body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
+  position: relative;
 }
 
-.leftRail {
+.quickActions,
+.rightPanel {
   flex-shrink: 0;
 }
 
-.main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+.quickActions:where(:has(> .panelToggle:only-child)) {
+  display: none;
+}
+
+.panelToggle {
+  display: none;
+  flex: none;
+  align-self: center;
+  color: var(--wc-text);
+  background: var(--wc-surface-2);
+  border: 1px solid var(--wc-border);
+  border-radius: var(--wc-radius-sm);
+  padding: 6px 10px;
+  margin: 4px;
+  cursor: pointer;
 }
 
 .rightPanel {
-  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  background: var(--wc-surface);
+}
+
+[data-wc-compact] > .body > .workspace {
+  flex-direction: column;
+}
+
+[data-wc-compact] > .body > .workspace > .quickActions {
+  display: flex;
+  min-width: 0;
+}
+
+[data-wc-compact] > .body .panelToggle {
+  display: block;
+}
+
+[data-wc-compact] > .body > .rightPanel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 15;
+  box-shadow: var(--wc-shadow, 0 4px 20px #0003);
+}
+
+[data-wc-compact] > .body > .rightPanel[data-open="false"] {
+  display: none;
+}
+
+@container worksCalendar (max-width: 900px) {
+  .workspace { flex-direction: column; }
+  .shell .quickActions { display: flex; min-width: 0; }
+  .panelToggle { display: block; }
+  .rightPanel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 15;
+    box-shadow: var(--wc-shadow, 0 4px 20px #0003);
+  }
+  .rightPanel[data-open="false"] { display: none; }
+}
+
+.shell[data-wc-layout="operations"] .rightPanel {
+  --wc-context-width: 280px;
 }

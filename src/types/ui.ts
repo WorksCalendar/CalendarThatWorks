@@ -1,9 +1,11 @@
+import type { ComponentType } from 'react';
+import type { ViewDef } from '../core/calendarViewConfig';
 import type { ReactNode } from 'react';
 import type { NormalizedEvent } from './events';
 import type { EventStatus, EventLifecycleState } from './events';
 import type { EventVisualPriority } from './view';
 import type { FilterField } from '../filters/filterSchema';
-import type { WorksCalendarConfig } from '../WorksCalendar.types';
+import type { WorksCalendarConfig, WorksCalendarProps } from '../WorksCalendar.types';
 import type { EmployeeId, EmployeeRecord } from '../WorksCalendar.types';
 
 export type { WorksCalendarConfig };
@@ -34,6 +36,7 @@ export type RenderEventOptions = {
 };
 
 export type CalendarContextValue = {
+  renderEventContent?: WorksCalendarProps['renderEventContent'];
   renderEvent?: ((event: NormalizedEvent, opts: RenderEventOptions) => ReactNode) | undefined;
   renderHoverCard?: ((event: NormalizedEvent) => ReactNode) | undefined;
   colorRules?: ReadonlyArray<ColorRule | Record<string, unknown>> | undefined;
@@ -113,6 +116,16 @@ export type ConfigPanelTabId =
   | 'requestForm';
 
 export interface ConfigPanelProps {
+  /**
+   * Views the calendar offers, for the Display tab's default-view picker
+   * and visibility toggles. Omitted: the built-in view list.
+   */
+  availableViews?: readonly ViewDef[] | undefined;
+  /**
+   * Whether owners can hide/show views (WorksCalendar). `Calendar` shows
+   * exactly the views the host passes, so the toggles are hidden there.
+   */
+  viewTogglesEnabled?: boolean | undefined;
   config: WorksCalendarConfig;
   categories: string[];
   resources: string[];
@@ -147,6 +160,8 @@ export interface ConfigPanelProps {
   onReopenSetup?: (() => void) | undefined;
   /** Hide the experimental Approval Flows tab/workflow builder when false. */
   enableApprovalFlowsTab?: boolean | undefined;
+  /** Approval-flow builder tab component; the tab only appears when supplied. */
+  approvalFlowsTab?: ComponentType<{ calendarId: string }> | undefined;
 }
 
 export type InputChangeHandler = (value: string) => void;

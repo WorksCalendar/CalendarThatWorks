@@ -1,33 +1,73 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import type { CalendarLayoutPreset } from '../WorksCalendar.types';
 import cls from './AppShell.module.css';
 
 export type AppShellProps = {
-  /** Top header band, full-width above the body. */
   header: ReactNode;
-  /** Main content column between the optional left rail and right panel. */
   main: ReactNode;
-  /** Optional fixed-width left icon rail. Omit to render no rail. */
   leftRail?: ReactNode;
-  /** Optional fixed-width right panel. Omit to render no panel. */
   rightPanel?: ReactNode;
+  preset?: CalendarLayoutPreset;
+  forceCompact?: boolean;
 };
 
-/**
- * Three-column dashboard shell scaffold.
- *
- * Header is always rendered above a body row that holds main and (optionally)
- * a left rail / right panel. Slots that are not provided take no space, so a
- * shell with only `header` + `main` lays out identically to a plain stacked
- * column.
- */
-export function AppShell({ header, main, leftRail, rightPanel }: AppShellProps) {
+export function AppShell({ header, main, leftRail, rightPanel, preset = 'classic', forceCompact = false }: AppShellProps) {
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelId = useId();
+  const panelTrigger = useRef<HTMLButtonElement>(null);
+
+  const panelClose = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (panelOpen && panelClose.current?.getClientRects().length) panelClose.current.focus();
+  }, [panelOpen]);
+
+  function closePanel() {
+    setPanelOpen(false);
+    panelTrigger.current?.focus();
+  }
+
   return (
-    <div className={cls['shell']}>
+    <div className={cls['shell']} data-wc-layout={preset} data-wc-compact={preset === 'compact' || forceCompact ? '' : undefined}>
       <div className={cls['headerBand']}>{header}</div>
       <div className={cls['body']}>
-        {leftRail !== undefined && <aside className={cls['leftRail']}>{leftRail}</aside>}
-        <div className={cls['main']}>{main}</div>
-        {rightPanel !== undefined && <aside className={cls['rightPanel']}>{rightPanel}</aside>}
+        <div className={cls['workspace']}>
+          {(leftRail != null || rightPanel != null) && (
+            <div className={cls['quickActions']}>
+              {leftRail}
+              {rightPanel != null && (
+                <button
+                  ref={panelTrigger}
+                  className={cls['panelToggle']}
+                  type="button"
+                  aria-expanded={panelOpen}
+                  aria-controls={panelId}
+                  onClick={() => setPanelOpen(open => !open)}
+                >
+                  {panelOpen ? 'Close context' : 'Context'}
+                </button>
+              )}
+            </div>
+          )}
+          <div className={cls['main']}>{main}</div>
+        </div>
+        {rightPanel != null && (
+          <aside
+            id={panelId}
+            aria-label="Calendar context"
+            className={cls['rightPanel']}
+            data-open={panelOpen}
+            onKeyDown={event => {
+              if (event.key === 'Escape' && panelOpen && panelTrigger.current?.getClientRects().length) {
+                event.stopPropagation();
+                closePanel();
+              }
+            }}
+          >
+            <button ref={panelClose} className={cls['panelToggle']} type="button" onClick={closePanel}>Close context panel</button>
+            {rightPanel}
+          </aside>
+        )}
       </div>
     </div>
   );

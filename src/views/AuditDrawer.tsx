@@ -7,7 +7,7 @@
  * persists, re-renders with updated history).
  */
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../ui/icons';
 import styles from './AuditDrawer.module.css';
 import ApprovalActionMenu from '../ui/ApprovalActionMenu';
 import { findNode } from '../core/workflow/workflowSchema';

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react';
 import { format, parseISO, isValid } from 'date-fns';
-import { X } from 'lucide-react';
+import { X } from './icons';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useDirtyGuard } from '../hooks/useDirtyGuard';
 import { createId } from 'works-calendar-engine';

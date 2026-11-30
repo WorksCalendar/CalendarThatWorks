@@ -1,3 +1,5 @@
+import EventStatusBadge from '../ui/EventStatusBadge';
+import type { CalendarContextValue } from '../types/ui';
 /**
  * ScheduleView.tsx — Horizontal employee / resource timeline.
  *
@@ -137,7 +139,7 @@ interface ScheduleViewProps {
   dayWindow?: number | null | undefined;
 }
 
-type TimelineContextValue = {
+type TimelineContextValue = Pick<CalendarContextValue, 'renderEventContent' | 'conflictingEventIds'> & {
   emptyState?: ReactNode;
   colorRules?: ReadonlyArray<Record<string, unknown>>;
   renderEvent?: (
@@ -1143,9 +1145,11 @@ export default function ScheduleView({
                             onTouchStart={onEvTouchStart}
                             onClick={onClick}
                             aria-label={ariaLabel}
+                            data-wc-conflicting={ctx?.conflictingEventIds?.has(ev.id) || undefined}
                           >
                             <span className={styles['onCallIcon']} aria-hidden="true">🌙</span>
-                            <span className={styles['evTitle']}>{ev.title}</span>
+                            <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
+                            <span className={styles['evTitle']}>{ctx?.renderEventContent?.(ev, { view: 'schedule', isCompact: true, color: evColor }) ?? ev.title}</span>
                             {hasStatus && (
                               <span className={styles['shiftStatusBadge']}>
                                 {ev.meta?.['shiftStatus'] === 'pto' ? 'PTO' : 'Unavail.'}
@@ -1180,12 +1184,14 @@ export default function ScheduleView({
                         onTouchStart={onEvTouchStart}
                         onClick={onClick}
                         aria-label={ariaLabel}
+                        data-wc-conflicting={ctx?.conflictingEventIds?.has(ev.id) || undefined}
                       >
                         {isOnCall
                           ? <span className={styles['onCallIcon']} aria-hidden="true">🌙</span>
                           : <span className={styles['evDot']} aria-hidden="true" />
                         }
-                        <span className={styles['evTitle']}>{ev.title}</span>
+                        <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
+                        <span className={styles['evTitle']}>{ctx?.renderEventContent?.(ev, { view: 'schedule', isCompact: true, color: evColor }) ?? ev.title}</span>
                         {!isOnCall && (dayEnd - dayStart + 1) >= 3 && ev.category && (
                           <span className={styles['evCat']} aria-hidden="true">{ev.category}</span>
                         )}

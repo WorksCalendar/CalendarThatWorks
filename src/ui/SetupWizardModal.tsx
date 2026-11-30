@@ -18,7 +18,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import type { ChangeEvent, MouseEvent } from 'react';
-import { X, ChevronRight, Check, Sparkles, Camera } from 'lucide-react';
+import { X, ChevronRight, Check, Sparkles, Camera } from './icons';
 import { THEMES, THEME_META, normalizeTheme } from '../styles/themes';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useDirtyGuard } from '../hooks/useDirtyGuard';

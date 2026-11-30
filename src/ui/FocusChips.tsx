@@ -11,7 +11,7 @@
  * When any chip is active, only events in the union of active chips'
  * categories render.
  */
-import { MapPin, Plane, Package } from 'lucide-react';
+import { MapPin, Plane, Package } from './icons';
 import styles from './FocusChips.module.css';
 
 export type FocusChipDef = {

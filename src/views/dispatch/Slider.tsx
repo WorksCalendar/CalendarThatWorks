@@ -1,65 +1,44 @@
 /**
- * Minimal shadcn-style Radix slider wrapper. Used by TimeSlider.
- *
- * Mirrors `demo/app/src/components/ui/slider.tsx` — kept here as a
- * dispatch-view internal so the monolith doesn't have to grow a
- * shared shadcn `components/ui/` directory before it's needed.
+ * Single-thumb range slider used by TimeSlider. A native
+ * `<input type="range">` — keyboard, touch and screen-reader support
+ * come from the browser. Keeps the array-valued `value` / `onValueChange`
+ * signature so callers stay agnostic of the implementation.
  */
-import * as React from 'react';
-import * as SliderPrimitive from '@radix-ui/react-slider';
-import { cn } from '../../lib/utils';
+import type { CSSProperties } from 'react';
+import styles from './Slider.module.css';
+
+export interface SliderProps {
+  value: number[];
+  onValueChange: (value: number[]) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  className?: string;
+  'aria-label'?: string;
+}
 
 export function Slider({
-  className,
-  defaultValue,
   value,
+  onValueChange,
   min = 0,
   max = 100,
-  ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
-  const _values = React.useMemo(
-    () =>
-      Array.isArray(value)
-        ? value
-        : Array.isArray(defaultValue)
-          ? defaultValue
-          : [min, max],
-    [value, defaultValue, min, max],
-  );
-
+  step = 1,
+  className,
+  'aria-label': ariaLabel,
+}: SliderProps) {
+  const current = value[0] ?? min;
+  const pct = max > min ? ((current - min) / (max - min)) * 100 : 0;
   return (
-    <SliderPrimitive.Root
-      data-slot="slider"
-      {...(defaultValue !== undefined ? { defaultValue } : {})}
-      {...(value !== undefined ? { value } : {})}
+    <input
+      type="range"
+      className={className ? `${styles['slider']} ${className}` : styles['slider']}
       min={min}
       max={max}
-      className={cn(
-        'relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col',
-        className,
-      )}
-      {...props}
-    >
-      <SliderPrimitive.Track
-        data-slot="slider-track"
-        className={cn(
-          'bg-muted relative grow overflow-hidden rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5',
-        )}
-      >
-        <SliderPrimitive.Range
-          data-slot="slider-range"
-          className={cn(
-            'bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full',
-          )}
-        />
-      </SliderPrimitive.Track>
-      {Array.from({ length: _values.length }, (_, index) => (
-        <SliderPrimitive.Thumb
-          data-slot="slider-thumb"
-          key={index}
-          className="border-primary ring-ring/50 block size-4 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
-        />
-      ))}
-    </SliderPrimitive.Root>
+      step={step}
+      value={current}
+      aria-label={ariaLabel}
+      style={{ '--wc-slider-fill': `${pct}%` } as CSSProperties}
+      onChange={(e) => onValueChange([Number(e.currentTarget.value)])}
+    />
   );
 }

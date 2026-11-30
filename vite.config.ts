@@ -2,8 +2,17 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
-import { readdirSync, mkdirSync, copyFileSync, statSync } from 'fs';
+import { readdirSync, mkdirSync, copyFileSync, statSync, readFileSync } from 'fs';
 import { join } from 'path';
+
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as {
+  dependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
+const externalPackages = [
+  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.peerDependencies ?? {}),
+];
 
 /** Recursively copy all .css files from src to dest, preserving subdirectory structure. */
 function copyCssRecursive(src: string, dest: string) {
@@ -42,27 +51,34 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      // Two entries: the core bundle, and the optional .xlsx exporter
-      // (published as the `works-calendar/xlsx` subpath) which is the only
-      // thing that references `exceljs`. Keeping it a separate entry means
-      // a consumer who never imports the subpath never pulls `exceljs`
-      // into their build graph.
+      // The core entry plus one per opt-in feature area (see the header of
+      // src/index.ts). `xlsx` is the only module that references `exceljs`,
+      // so apps that never import it never pull exceljs into their build.
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
+        adapters: resolve(__dirname, 'src/entries/adapters.ts'),
+        workflow: resolve(__dirname, 'src/entries/workflow.ts'),
+        resources: resolve(__dirname, 'src/entries/resources.ts'),
+        dispatch: resolve(__dirname, 'src/entries/dispatch.ts'),
+        setup: resolve(__dirname, 'src/entries/setup.ts'),
         xlsx: resolve(__dirname, 'src/export/excelExport.ts'),
       },
       formats: ['es'],
-      fileName: (_format, entryName) =>
-        entryName === 'index' ? 'works-calendar.es.js' : `${entryName}.js`,
     },
     rollupOptions: {
-      external: [
-        'react', 'react-dom', '@supabase/supabase-js',
-        'maplibre-gl', 'maplibre-gl/dist/maplibre-gl.css',
-        'react-map-gl', 'react-map-gl/maplibre',
-        'exceljs', 'date-fns', 'lucide-react',
-      ],
+      // Every runtime dependency and peer — including subpaths such as
+      // `react/jsx-runtime` — stays external. Bundling a copy of React's
+      // jsx-runtime breaks consumers on a different React major (React 19
+      // rejects elements created by React 18's runtime).
+      external: (id) => externalPackages.some((pkg) => id === pkg || id.startsWith(`${pkg}/`)),
       output: {
+        // One output module per source module, so consumer bundlers can drop
+        // whatever the app doesn't import. As a single bundled chunk, nothing
+        // could be tree-shaken: importing one helper shipped the whole
+        // calendar (see scripts/size-check.mjs).
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: '[name].js',
         assetFileNames: (info) => info.name === 'works-calendar.css' ? 'style.css' : (info.name ?? '[name][extname]'),
       },
     },

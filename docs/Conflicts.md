@@ -243,8 +243,8 @@ interface GeoEventInput {
 ### `evaluateGeoConflicts`
 
 ```ts
-import { evaluateGeoConflicts } from 'works-calendar';
-import type { GeoTravelFeasibilityRule, GeoEventInput } from 'works-calendar';
+import { evaluateGeoConflicts } from 'works-calendar/dispatch';
+import type { GeoTravelFeasibilityRule, GeoEventInput } from 'works-calendar/dispatch';
 
 const geoRule: GeoTravelFeasibilityRule = {
   type: 'geo-travel-feasibility',

@@ -40,7 +40,7 @@ WorksCalendar ships starter profiles so the same engine fits multiple industries
 Apply a profile via the setup wizard's "What are you scheduling?" step or programmatically:
 
 ```ts
-import { applyProfilePreset } from 'works-calendar';
+import { applyProfilePreset } from 'works-calendar/setup';
 
 const config = applyProfilePreset('air_medical');
 // config.labels.resource === 'Aircraft'
@@ -145,17 +145,15 @@ For the full prop list see the [Setup guide](./docs/Setup.md) or the TypeScript 
 
 ### Supabase connector
 
-Pass your Supabase credentials and events are loaded and persisted automatically — no custom `fetchEvents` needed:
+Pass a Supabase client you create and events are loaded from `supabaseTable` and kept in sync via Realtime. The calendar only reads; persist edits yourself in `onEventSave` / `onEventDelete`.
 
 ```jsx
-<WorksCalendar
-  supabaseUrl={import.meta.env.VITE_SUPABASE_URL}
-  supabaseKey={import.meta.env.VITE_SUPABASE_KEY}
-  supabaseTable="events"
-/>
-```
+import { createClient } from '@supabase/supabase-js';
 
-Requires `npm install @supabase/supabase-js`.
+const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY);
+
+<WorksCalendar supabaseClient={supabase} supabaseTable="events" />
+```
 
 ### Custom backend
 
@@ -277,55 +275,78 @@ are filtered out so a typo can't shadow the chrome.
 `<RightPanelSection title="…">` so theme tokens + section dividers
 match the stock content above.
 
-## Optional view plugins
+## Entry points
 
-Some views are shipped behind optional peer dependencies so the core bundle
-stays slim. They are auto-detected at runtime — install the peers and the view
-renders; skip them and a graceful install hint is shown instead.
+The root import is the calendar plus general-purpose helpers. Domain
+features are separate entries, so apps only ship what they import:
 
-### Map view
+| Import from                | For                                                         |
+| -------------------------- | ----------------------------------------------------------- |
+| `works-calendar`           | `WorksCalendar`, events, filters, saved views, themes, ICS/CSV |
+| `works-calendar/adapters`  | REST / Supabase / Firebase / PocketBase / WebSocket / ICS adapters, sync, `createNextHandler` |
+| `works-calendar/workflow`  | Approvals, workflow DSL, notification channels, event bus   |
+| `works-calendar/resources` | Resource pools, requirements, booking holds, maintenance, invoicing |
+| `works-calendar/dispatch`  | Mission cards, travel-time modelling, geo conflict rules    |
+| `works-calendar/setup`     | Setup wizard and industry profile presets                   |
+| `works-calendar/xlsx`      | Excel export (install `exceljs`)                            |
 
-Plot events with coordinates on a MapLibre basemap.
+### Choosing views
 
-```bash
-npm install maplibre-gl react-map-gl
-```
-
-```jsx
-import { WorksCalendar } from 'works-calendar';
-
-const events = [
-  {
-    id: 'kphx-1',
-    title: 'Phoenix arrival',
-    start: new Date(),
-    meta: { coords: { lat: 33.43, lon: -112.01 } },
-  },
-];
-
-<WorksCalendar events={events} initialView="map" />;
-```
-
-Coordinates are read from `event.meta.coords` (`{ lat, lon }`, matching the
-`LocationData` shape) — `event.meta.lat` + `event.meta.lon`/`meta.lng` is also
-accepted as a loose convenience form. Marker color resolves through the same
-`colorRules` as every other view.
-
-`MapView` is also exported standalone for custom layouts:
+`WorksCalendar` includes every built-in view. `Calendar` is the same component
+but offers only the views you give it (default: Month, Week, Day, Agenda,
+Schedule), so apps don't ship the operations views unless they use them:
 
 ```jsx
-import { MapView } from 'works-calendar';
+import { Calendar, monthView, weekView } from 'works-calendar';
+import { dispatchView } from 'works-calendar/dispatch';
 
-<MapView
-  events={events}
-  onEventClick={ev => console.log(ev)}
-  mapStyle="https://api.maptiler.com/maps/streets/style.json?key=YOUR_KEY"
-/>;
+// A view is { id, label, render(ctx) }. Define it outside your component.
+const listView = {
+  id: 'list',
+  label: 'List',
+  render: (ctx) => (
+    <ul>{ctx.events.map((e) => <li key={e.id} onClick={() => ctx.onEventClick(e)}>{e.title}</li>)}</ul>
+  ),
+};
+
+<Calendar events={events} views={[monthView, weekView, listView, dispatchView]} />;
 ```
 
-The default `mapStyle` is MapLibre's free demo tile server — fine for local
-development; production hosts should pass their own style URL (MapTiler,
-Stadia, Protomaps, self-hosted, …).
+`ctx` also carries `currentDate`, `setCurrentDate`, `onDateSelect`,
+`weekStartDay` and profile `labels`; an optional `range(date)` on the view sets
+the window passed to `fetchEvents`. See `CalendarViewDefinition` /
+`ViewContext` in the type definitions.
+
+### Headless
+
+`useHeadlessCalendar` gives you the calendar's data and navigation without any
+UI — for your own design system or grid. It uses the same engine as
+`Calendar` (static + fetched events, recurrence expansion, filters):
+
+```jsx
+import { useHeadlessCalendar } from 'works-calendar';
+
+function MyMonth({ events }) {
+  const cal = useHeadlessCalendar({ events, initialView: 'month' });
+  return (
+    <>
+      <button onClick={cal.prev}>‹</button>
+      <button onClick={cal.next}>›</button>
+      {cal.weeks.map((week) => (
+        <div key={+week[0]} className="row">
+          {week.map((day) => (
+            <div key={+day}>{day.getDate()} {cal.eventsOn(day).map((e) => e.title).join(', ')}</div>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+```
+
+It also returns `occurrences`, `range`, `days`, `loading`/`error` (for
+`fetchEvents`) and filter helpers (`toggleFilter`, `setSearch`,
+`clearFilters`, `categories`, `resources`).
 
 ## Release & project status
 
@@ -336,3 +357,48 @@ Stadia, Protomaps, self-hosted, …).
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Layout presets and slots
+
+The default `classic` preset uses the header and side rails. Use
+`layoutPreset="compact"` to put quick actions above the calendar and context
+in a drawer at any width. Use `layoutPreset="operations"` to keep quick actions
+and context available in Dispatch and Planner as well. The context panel
+becomes a drawer when the embed is 900px wide or less. A narrow Month pane
+shows an agenda for the selected day.
+
+Use `layoutSlots.toolbar` to arrange the built-in controls. The visibility
+options still apply, and `renderToolbar` takes precedence where it is used.
+Set `placePrimaryActionsInToolbar` to move the quick-action rail into your
+toolbar slot. Use `primaryActions` and `sidePanel` to wrap or replace those
+regions. Existing `leftRailExtras` and `rightPanelExtras` are included in the
+default content passed to the slot.
+
+```tsx
+<WorksCalendar
+  layoutPreset="compact"
+  layoutSlots={{
+    toolbar: ({ dateNavigation, viewSwitcher, filters, actions }) => (
+      <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+        {dateNavigation}
+        {viewSwitcher}
+        <div>{filters}{actions}</div>
+      </div>
+    ),
+  }}
+  renderEventContent={(event, { view }) =>
+    view === 'schedule' && typeof event.meta?.route === 'string'
+      ? <span>{event.title} · {event.meta.route}</span>
+      : null
+  }
+/>
+```
+
+`renderEventContent` changes the title content in the built-in event
+controls. Use non-interactive markup so the calendar can continue to handle
+activation, focus, dragging, and status indicators. Return `null` for the
+built-in title. A legacy `renderEvent` override still takes precedence on
+surfaces where it supplies content.
+
+With `npm run dev`, compare the same fleet data at
+`/?layout=compact&width=600` and `/?layout=operations`.

@@ -10,7 +10,7 @@
  * and drops the owner straight into the calendar with default config.
  */
 import { useMemo, useState } from 'react';
-import { ChevronRight, ChevronLeft, Check, Sparkles, Rocket, Users, Palette, LayoutGrid, Wand2, MapPin, Plane, Plus, Trash2, ShieldCheck } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check, Sparkles, Rocket, Users, Palette, LayoutGrid, Wand2, MapPin, Plane, Plus, Trash2, ShieldCheck } from './icons';
 import { THEMES, THEME_META, normalizeTheme, resolveCssTheme } from '../styles/themes';
 import styles from './SetupLanding.module.css';
 import {

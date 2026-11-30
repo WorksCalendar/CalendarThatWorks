@@ -65,7 +65,7 @@ node.
 ## Minimal workflow
 
 ```ts
-import type { Workflow } from 'works-calendar'
+import type { Workflow } from 'works-calendar/workflow'
 
 const myFlow: Workflow = {
   id: 'single-approver',
@@ -87,7 +87,7 @@ const myFlow: Workflow = {
 ## Driving a workflow from an approval action
 
 ```ts
-import { transitionApproval } from 'works-calendar'
+import { transitionApproval } from 'works-calendar/workflow'
 
 const result = transitionApproval(event.meta.approvalStage ?? null, {
   action: 'submit',
@@ -164,7 +164,7 @@ nodes can fan out without the workflow engine caring about transport.
 Import from `works-calendar/workflow`:
 
 ```ts
-import { WORKFLOW_TEMPLATES } from 'works-calendar'
+import { WORKFLOW_TEMPLATES } from 'works-calendar/workflow'
 ```
 
 ## Channels & Notifications
@@ -178,7 +178,7 @@ matches each event's `channel` field.
 ### `createChannelRegistry`
 
 ```ts
-import { createChannelRegistry } from 'works-calendar';
+import { createChannelRegistry } from 'works-calendar/workflow';
 
 const registry = createChannelRegistry();
 ```
@@ -193,7 +193,7 @@ Wraps a caller-supplied `send` function in the Slack incoming-webhook
 contract (`{ text, nodeId, at }`).
 
 ```ts
-import { createSlackChannel } from 'works-calendar';
+import { createSlackChannel } from 'works-calendar/workflow';
 
 registry.register(
   createSlackChannel({
@@ -217,7 +217,7 @@ Shapes the payload as `{ subject, body, nodeId, at }` for a host
 mailer (`nodemailer`, AWS SES, SendGrid, etc.).
 
 ```ts
-import { createEmailChannel } from 'works-calendar';
+import { createEmailChannel } from 'works-calendar/workflow';
 
 registry.register(
   createEmailChannel({
@@ -238,7 +238,7 @@ Forwards the raw `ChannelDispatchPayload` to a generic HTTP endpoint
 re-render itself.
 
 ```ts
-import { createWebhookChannel } from 'works-calendar';
+import { createWebhookChannel } from 'works-calendar/workflow';
 
 registry.register(
   createWebhookChannel({
@@ -260,8 +260,8 @@ After every successful `advance()` / `transitionApproval()` call,
 pass the returned `emit` list to `dispatchWorkflowEvents`:
 
 ```ts
-import { dispatchWorkflowEvents } from 'works-calendar';
-import type { WorkflowDispatchReport, ChannelDispatchOutcome } from 'works-calendar';
+import { dispatchWorkflowEvents } from 'works-calendar/workflow';
+import type { WorkflowDispatchReport, ChannelDispatchOutcome } from 'works-calendar/workflow';
 
 const report: WorkflowDispatchReport = await dispatchWorkflowEvents(result.emit, registry);
 
@@ -292,7 +292,7 @@ import {
   createEmailChannel,
   dispatchWorkflowEvents,
   transitionApproval,
-} from 'works-calendar';
+} from 'works-calendar/workflow';
 
 const registry = createChannelRegistry();
 

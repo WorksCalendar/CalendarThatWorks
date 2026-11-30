@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from './icons';
 import styles from '../WorksCalendar.module.css';
 
 export interface SearchBarProps {

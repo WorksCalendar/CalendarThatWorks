@@ -8,7 +8,7 @@
  *
  * @example — with Prisma
  *   // app/api/events/[...slug]/route.ts
- *   import { createNextHandler } from 'works-calendar/api/v1/server';
+ *   import { createNextHandler } from 'works-calendar/adapters';
  *   import { prisma } from '@/lib/prisma';
  *
  *   const { GET, POST, PATCH, DELETE } = createNextHandler({
@@ -31,7 +31,7 @@
  *   export { GET, POST, PATCH, DELETE };
  *
  * @example — with Drizzle ORM
- *   import { createNextHandler } from 'works-calendar/api/v1/server';
+ *   import { createNextHandler } from 'works-calendar/adapters';
  *   import { db } from '@/lib/db';
  *   import { events } from '@/lib/schema';
  *   import { and, gte, lt, eq } from 'drizzle-orm';

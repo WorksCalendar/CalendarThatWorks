@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
-import '../../styles/tailwind.css';
+import '../../styles/utilities.css';
 import { TacticalMap } from './TacticalMap';
 import { AssetSidebar } from './AssetSidebar';
 import { TimeSlider } from './TimeSlider';
@@ -146,6 +146,7 @@ export function DispatchBoard({
   }, [events, selectedDate]);
 
   return (
+    <div className="wc-tw" style={{ height: '100%', width: '100%' }}>
     <div className="h-full w-full flex flex-col overflow-hidden" style={{ background: '#e8dcc8' }}>
       {/* Header */}
       <header className="h-10 flex items-center px-3 border-b-2 border-[#3d2b1f]/30 bg-[#d4c4a8] flex-shrink-0 gap-2">
@@ -289,6 +290,7 @@ export function DispatchBoard({
         </div>
         <div className="text-[9px] text-[#7a6e5b] font-mono">works-calendar-engine</div>
       </div>
+    </div>
     </div>
   );
 }

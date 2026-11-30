@@ -29,15 +29,9 @@ import type {
   CalendarConfig, ConfigResource,
 } from './calendarConfig'
 import type { ResourcePool } from 'works-calendar-engine'
+import { PROFILE_LABELS, type ProfileId } from './profileLabels'
 
-/** Stable id under which a preset is registered. */
-export type ProfileId =
-  | 'trucking'
-  | 'aviation'
-  | 'air_medical'
-  | 'equipment_rental'
-  | 'scheduling'
-  | 'custom'
+export type { ProfileId } from './profileLabels'
 
 export interface ProfilePreset {
   readonly id: ProfileId
@@ -69,11 +63,7 @@ export const PROFILE_PRESETS: Readonly<Record<ProfileId, ProfilePreset>> = {
     description: 'Loads, drivers, trucks, and trailers. Defaults that suit fleet dispatch.',
     config: {
       profile: 'trucking',
-      labels: {
-        resource: 'Truck',
-        event:    'Load',
-        location: 'Depot',
-      },
+      labels: PROFILE_LABELS.trucking,
       resourceTypes: [
         { id: 'vehicle', label: 'Truck' },
         { id: 'trailer', label: 'Trailer' },
@@ -116,11 +106,7 @@ export const PROFILE_PRESETS: Readonly<Record<ProfileId, ProfilePreset>> = {
     description: 'Aircraft, pilots, charter flights. Fits charter / part-91 / fractional ops.',
     config: {
       profile: 'aviation',
-      labels: {
-        resource: 'Aircraft',
-        event:    'Flight',
-        location: 'Airport',
-      },
+      labels: PROFILE_LABELS.aviation,
       resourceTypes: [
         { id: 'aircraft', label: 'Aircraft' },
         { id: 'pilot',    label: 'Pilot' },
@@ -161,11 +147,7 @@ export const PROFILE_PRESETS: Readonly<Record<ProfileId, ProfilePreset>> = {
     description: 'Helicopter EMS and fixed-wing patient transport — aircraft, crew, missions.',
     config: {
       profile: 'air_medical',
-      labels: {
-        resource: 'Aircraft',
-        event:    'Mission',
-        location: 'Base',
-      },
+      labels: PROFILE_LABELS.air_medical,
       resourceTypes: [
         { id: 'aircraft',  label: 'Aircraft' },
         { id: 'pilot',     label: 'Pilot' },
@@ -222,11 +204,7 @@ export const PROFILE_PRESETS: Readonly<Record<ProfileId, ProfilePreset>> = {
     description: 'Equipment yards — track machines, attendants, and rental windows.',
     config: {
       profile: 'equipment_rental',
-      labels: {
-        resource: 'Equipment',
-        event:    'Rental',
-        location: 'Yard',
-      },
+      labels: PROFILE_LABELS.equipment_rental,
       resourceTypes: [
         { id: 'equipment', label: 'Equipment' },
         { id: 'vehicle',   label: 'Delivery Vehicle' },
@@ -278,11 +256,7 @@ export const PROFILE_PRESETS: Readonly<Record<ProfileId, ProfilePreset>> = {
     description: 'Rooms, equipment, and people. The general-purpose preset for shared resources.',
     config: {
       profile: 'scheduling',
-      labels: {
-        resource: 'Room',
-        event:    'Booking',
-        location: 'Building',
-      },
+      labels: PROFILE_LABELS.scheduling,
       resourceTypes: [
         { id: 'room',      label: 'Room' },
         { id: 'equipment', label: 'Equipment' },

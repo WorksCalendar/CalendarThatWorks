@@ -915,3 +915,19 @@
     margin-bottom: 8px;
   }
 }
+
+.todayShortcut {
+  display: none;
+  padding: 4px 8px;
+  color: var(--wc-text);
+  background: var(--wc-surface-2);
+  border: 1px solid var(--wc-border);
+  border-radius: var(--wc-radius-sm);
+  cursor: pointer;
+}
+
+@container worksCalendar (max-width: 900px) {
+  .todayShortcut { display: inline-block; }
+}
+
+:global([data-wc-compact]) .todayShortcut { display: inline-block; }

@@ -27,7 +27,7 @@
  * and discard the pending edge together with every unsaved edit).
  */
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { X, RotateCcw, Save } from 'lucide-react'
+import { X, RotateCcw, Save } from './icons'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useDirtyGuard } from '../hooks/useDirtyGuard'
 import ConfirmDialog from './ConfirmDialog'

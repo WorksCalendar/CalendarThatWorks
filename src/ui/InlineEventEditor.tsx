@@ -5,7 +5,7 @@
  * Lets owners tweak title, color, bold, and size without opening the full form.
  */
 import { useState, useRef, useEffect, type ChangeEvent, type KeyboardEvent } from 'react';
-import { X } from 'lucide-react';
+import { X } from './icons';
 import styles from './InlineEventEditor.module.css';
 
 const PRESET_COLORS = [

@@ -4,12 +4,32 @@
   "description": "Drop-in embeddable React calendar with filtering, scheduling workflows, themes, and external-form support.",
   "license": "MIT",
   "type": "module",
-  "module": "./dist/works-calendar.es.js",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/works-calendar.es.js"
+      "import": "./dist/index.js"
+    },
+    "./adapters": {
+      "types": "./dist/adapters.d.ts",
+      "import": "./dist/adapters.js"
+    },
+    "./workflow": {
+      "types": "./dist/workflow.d.ts",
+      "import": "./dist/workflow.js"
+    },
+    "./resources": {
+      "types": "./dist/resources.d.ts",
+      "import": "./dist/resources.js"
+    },
+    "./dispatch": {
+      "types": "./dist/dispatch.d.ts",
+      "import": "./dist/dispatch.js"
+    },
+    "./setup": {
+      "types": "./dist/setup.d.ts",
+      "import": "./dist/setup.js"
     },
     "./xlsx": {
       "types": "./dist/xlsx.d.ts",
@@ -73,7 +93,7 @@
     },
     "./themes": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/works-calendar.es.js"
+      "import": "./dist/index.js"
     },
     "./dist/*": "./dist/*"
   },
@@ -101,8 +121,8 @@
   "scripts": {
     "dev": "vite --config vite.demo.config.ts",
     "build:demo": "vite build --config vite.demo.config.ts",
-    "test": "cross-env TZ=UTC vitest run",
-    "test:watch": "cross-env TZ=UTC vitest",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "build": "vite build",
@@ -110,33 +130,24 @@
     "type-check:watch": "tsc --noEmit --project tsconfig.build.json --watch",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "package:check": "attw --pack . --profile esm-only --entrypoints . ./xlsx ./themes",
+    "package:check": "attw --pack . --profile esm-only --entrypoints . ./adapters ./workflow ./resources ./dispatch ./setup ./xlsx ./themes",
     "check": "npm run type-check && npm run lint && npm run test",
-    "prepublishOnly": "npm run build && npm run package:check"
+    "prepublishOnly": "npm run build && npm run package:check",
+    "size": "node scripts/size-check.mjs"
   },
   "peerDependencies": {
-    "@supabase/supabase-js": "^2.0.0",
-    "date-fns": "^3.6.0",
     "exceljs": "^4.4.0",
-    "lucide-react": ">=0.378.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@supabase/supabase-js": {
-      "optional": true
-    },
     "exceljs": {
       "optional": true
     }
   },
   "dependencies": {
-    "@radix-ui/react-slider": "^1.3.6",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "fuse.js": "^7.3.0",
-    "tailwind-merge": "^3.6.0",
-    "works-calendar-engine": "^0.1.2"
+    "date-fns": "^3.6.0",
+    "works-calendar-engine": "^1.0.0"
   },
   "overrides": {
     "exceljs": {
@@ -152,7 +163,6 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
     "@playwright/test": "^1.60.0",
-    "@supabase/supabase-js": "^2.0.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -162,21 +172,14 @@
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^4.1.5",
-    "autoprefixer": "^10.5.0",
-    "cross-env": "^10.1.0",
-    "date-fns": "^3.6.0",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "exceljs": "^4.4.0",
     "happy-dom": "^20.8.9",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.4",
-    "lucide-react": "^0.378.0",
-    "postcss": "^8.5.14",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwindcss": "^3.4.19",
-    "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.59.2",
     "vite": "^6.0.0",

@@ -1,3 +1,4 @@
+import type { ConfigPanelProps } from '../types/ui';
 import { lazy, Suspense } from 'react';
 import type { RefObject, ReactNode, ComponentProps } from 'react';
 import { useSourceStore } from '../hooks/useSourceStore';
@@ -40,6 +41,11 @@ import type { FilterField } from '../filters/filterSchema';
 import type { SavedView } from '../hooks/useSavedViews';
 
 export interface CalendarModalsProps {
+  // ── ConfigPanel: views ──
+  availableViews?: ConfigPanelProps['availableViews'];
+  viewTogglesEnabled?: boolean | undefined;
+  enableApprovalFlowsTab?: boolean | undefined;
+  approvalFlowsTab?: ConfigPanelProps['approvalFlowsTab'];
   // ── HoverCard ──
   selectedEvent: NormalizedEvent | null;
   setSelectedEvent: (ev: NormalizedEvent | null) => void;
@@ -160,6 +166,7 @@ export interface CalendarModalsProps {
 }
 
 export default function CalendarModals({
+  availableViews, viewTogglesEnabled, enableApprovalFlowsTab, approvalFlowsTab,
   selectedEvent, setSelectedEvent, renderHoverCard, ownerConfig, notes,
   onNoteSave, onNoteDelete, canEditEvent, handleEditFromHoverCard, resolveResourceLabel,
   onCommentAdd, currentUserName,
@@ -327,6 +334,10 @@ export default function CalendarModals({
             schema={schema}
             items={expandedEvents}
             initialTab={configInitialTab}
+            availableViews={availableViews}
+            viewTogglesEnabled={viewTogglesEnabled}
+            enableApprovalFlowsTab={enableApprovalFlowsTab}
+            approvalFlowsTab={approvalFlowsTab}
             initialSmartViewEditId={smartViewEditId}
             onUpdate={updateConfig}
             onClose={closeConfig}

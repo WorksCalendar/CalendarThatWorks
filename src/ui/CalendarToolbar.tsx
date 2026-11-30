@@ -1,8 +1,8 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import SearchBar from './SearchBar';
 import TimezonePicker from './TimezonePicker';
 import { format, startOfWeek, endOfWeek } from 'date-fns';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from './icons';
 import type { EventTemplateV1 } from '../api/v1/templates';
 import { AppHeader } from './AppHeader';
 import { ViewSwitcher } from './ViewSwitcher';
@@ -31,6 +31,9 @@ type CaptureCtx = Pick<SaveViewOptions, SavedViewCaptureField>;
 
 export interface CalendarToolbarProps {
   cal: CalendarHandle;
+  operationsView?: boolean;
+  primaryActions?: ReactNode;
+  toolbarSlot?: NonNullable<WorksCalendarProps['layoutSlots']>['toolbar'];
   ownerCfg: OwnerCfgHandle;
   api: CalendarApi;
   renderToolbar?: WorksCalendarProps['renderToolbar'];
@@ -94,7 +97,7 @@ function getDateLabel(view: string, currentDate: Date, weekStartDay: 0 | 1 | 2 |
 }
 
 export default function CalendarToolbar({
-  cal, ownerCfg, api,
+  cal, ownerCfg, api, operationsView, toolbarSlot, primaryActions,
   renderToolbar, renderSavedViewsBar, renderFilterBar,
   logoSrc, logoAlt, devMode, calendarTitle, fetchLoading,
   editMode, setEditMode, setInlineEditTarget, setHelpOpen,
@@ -122,10 +125,100 @@ export default function CalendarToolbar({
 
   const dayWindowable = cal.view === 'schedule' || cal.view === 'base' || cal.view === 'assets';
 
+  const viewSwitcher = showViewSwitcher && (
+    <ViewSwitcher
+      views={VIEWS}
+      currentView={cal.view}
+      onViewChange={(id) => cal.setView(id as typeof cal.view)}
+    />
+  );
+  const dateNavigation = operationsView ? null : (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <button type="button" className={styles['todayShortcut']} onClick={cal.goToToday}>Today</button>
+      <DatePickerDropdown
+        currentDate={cal.currentDate}
+        label={getDateLabel(cal.view, cal.currentDate, weekStartDay)}
+        onDateChange={cal.setCurrentDate}
+        onToday={cal.goToToday}
+        onPrev={() => cal.navigate(-1)}
+        onNext={() => cal.navigate(1)}
+        prevShortcut="k ArrowLeft"
+        nextShortcut="j ArrowRight"
+      />
+      {dayWindowable && <DayWindowPills value={cal.dayWindow} onChange={cal.setDayWindow} />}
+      {fetchLoading && <span className={styles['loadingDot']} title="Loading…" aria-label="Loading events" role="status" />}
+      {calendarTitle && (
+        <span className={styles['calendarTitle']} style={{ fontSize: 11, opacity: 0.7 }}>{calendarTitle}</span>
+      )}
+    </div>
+  );
+  const actions = operationsView ? null : (
+    <div className={styles['actions']}>
+      {showTimezonePicker && onTimezoneChange && (
+        <TimezonePicker
+          {...(displayTimezone !== undefined ? { value: displayTimezone } : {})}
+          onChange={onTimezoneChange}
+        />
+      )}
+      {showSearch && (
+        <SearchBar
+          value={String(cal.filters?.['search'] ?? '')}
+          onChange={(q) => cal.setFilter('search', q || null)}
+        />
+      )}
+      {devMode && <span className={styles['devBadge']}>Dev</span>}
+      {(ownerCfg.isOwner || devMode) && (
+        <button
+          className={[styles['wandBtn'], editMode && styles['wandBtnActive']].filter(Boolean).join(' ')}
+          onClick={() => { setEditMode((v: boolean) => !v); setInlineEditTarget(null); }}
+          aria-label={editMode ? 'Exit edit mode' : 'Enter edit mode — click events to customize them'}
+          title={editMode ? 'Exit edit mode' : 'Customize events'}
+        >
+          <Sparkles size={15} aria-hidden="true" />
+          {editMode && <span className={styles['wandBtnLabel']}>Done</span>}
+        </button>
+      )}
+    </div>
+  );
+  const customFilters = !operationsView && renderFilterBar && renderFilterBar({
+    schema:          filterBarSchema,
+    filters:         cal.filters,
+    setFilter:       cal.setFilter,
+    toggleFilter:    cal.toggleFilter,
+    clearFilter:     cal.clearFilter,
+    clearAllFilters: cal.clearFilters,
+    activePills:     buildActiveFilterPills(cal.filters, filterBarSchema),
+    items:           scopedEvents,
+  });
+
+  const menuItems = [
+    ...(ownerCfg.isOwner ? [
+      { label: 'Settings',          sub: 'Calendar config, integrations', onClick: () => ownerCfg.setConfigOpen(true) },
+      { label: 'Themes',            sub: 'Switch palette / appearance',   onClick: () => ownerCfg.openConfigToTab('theme') },
+      { label: 'Advanced settings', sub: 'Smart views, fields, approvals', onClick: () => ownerCfg.openConfigToTab('smartViews') },
+    ] : []),
+    { label: 'Saved views',        sub: 'Manage your view library',      onClick: () => { setSidebarInitialTab('saved'); setSidebarOpen(true); } },
+    { label: 'Keyboard shortcuts', sub: 'Quick reference',               onClick: () => setHelpOpen(true) },
+    { label: 'Help & feedback',                                          onClick: () => window.open('https://github.com/WorksCalendar/CalendarThatWorks/issues', '_blank', 'noopener') },
+  ];
+
+  const arrangedControls = toolbarSlot?.({
+    dateNavigation,
+    viewSwitcher,
+    actions,
+    primaryActions: primaryActions == null ? null : <div data-wc-actions-in-toolbar>{primaryActions}</div>,
+    filters: operationsView ? null : (
+      <>
+        <button type="button" onClick={() => { setSidebarInitialTab('focus'); setSidebarOpen(true); }}>Filters</button>
+        {customFilters}
+      </>
+    ),
+  }, api);
+
   return (
     <>
       <AppHeader
-        leftSlot={
+        leftSlot={toolbarSlot ? undefined : (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 auto' }}>
             {logoSrc && (
               <img
@@ -135,85 +228,14 @@ export default function CalendarToolbar({
                 aria-hidden={!logoAlt ? 'true' : undefined}
               />
             )}
-            {showViewSwitcher && (
-              <ViewSwitcher
-                views={VIEWS}
-                currentView={cal.view}
-                onViewChange={(id) => cal.setView(id as typeof cal.view)}
-              />
-            )}
+            {viewSwitcher}
           </div>
-        }
-        centerSlot={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <DatePickerDropdown
-              currentDate={cal.currentDate}
-              label={getDateLabel(cal.view, cal.currentDate, weekStartDay)}
-              onDateChange={cal.setCurrentDate}
-              onToday={cal.goToToday}
-              onPrev={() => cal.navigate(-1)}
-              onNext={() => cal.navigate(1)}
-              prevShortcut="k ArrowLeft"
-              nextShortcut="j ArrowRight"
-            />
-            {dayWindowable && <DayWindowPills value={cal.dayWindow} onChange={cal.setDayWindow} />}
-            {fetchLoading && <span className={styles['loadingDot']} title="Loading…" aria-label="Loading events" role="status" />}
-            {calendarTitle && (
-              <span className={styles['calendarTitle']} style={{ fontSize: 11, opacity: 0.7 }}>{calendarTitle}</span>
-            )}
-          </div>
-        }
-        rightSlot={
-          <div className={styles['actions']}>
-            {showTimezonePicker && onTimezoneChange && (
-              <TimezonePicker
-                {...(displayTimezone !== undefined ? { value: displayTimezone } : {})}
-                onChange={onTimezoneChange}
-              />
-            )}
-            {showSearch && (
-              <SearchBar
-                value={String(cal.filters?.['search'] ?? '')}
-                onChange={(q) => cal.setFilter('search', q || null)}
-              />
-            )}
-            {devMode && <span className={styles['devBadge']}>Dev</span>}
-            {(ownerCfg.isOwner || devMode) && (
-              <button
-                className={[styles['wandBtn'], editMode && styles['wandBtnActive']].filter(Boolean).join(' ')}
-                onClick={() => { setEditMode((v: boolean) => !v); setInlineEditTarget(null); }}
-                aria-label={editMode ? 'Exit edit mode' : 'Enter edit mode — click events to customize them'}
-                title={editMode ? 'Exit edit mode' : 'Customize events'}
-              >
-                <Sparkles size={15} aria-hidden="true" />
-                {editMode && <span className={styles['wandBtnLabel']}>Done</span>}
-              </button>
-            )}
-          </div>
-        }
-        menuItems={[
-          ...(ownerCfg.isOwner ? [
-            { label: 'Settings',          sub: 'Calendar config, integrations', onClick: () => ownerCfg.setConfigOpen(true) },
-            { label: 'Themes',            sub: 'Switch palette / appearance',   onClick: () => ownerCfg.openConfigToTab('theme') },
-            { label: 'Advanced settings', sub: 'Smart views, fields, approvals', onClick: () => ownerCfg.openConfigToTab('smartViews') },
-          ] : []),
-          { label: 'Saved views',        sub: 'Manage your view library',      onClick: () => { setSidebarInitialTab('saved'); setSidebarOpen(true); } },
-          { label: 'Keyboard shortcuts', sub: 'Quick reference',               onClick: () => setHelpOpen(true) },
-          { label: 'Help & feedback',                                          onClick: () => window.open('https://github.com/WorksCalendar/CalendarThatWorks/issues', '_blank', 'noopener') },
-        ]}
+        )}
+        centerSlot={toolbarSlot ? arrangedControls : dateNavigation}
+        rightSlot={toolbarSlot ? undefined : actions}
+        menuItems={menuItems}
       />
-
-      {/* Legacy embedder hook — host may still inject its own filter bar. */}
-      {renderFilterBar && renderFilterBar({
-        schema:          filterBarSchema,
-        filters:         cal.filters,
-        setFilter:       cal.setFilter,
-        toggleFilter:    cal.toggleFilter,
-        clearFilter:     cal.clearFilter,
-        clearAllFilters: cal.clearFilters,
-        activePills:     buildActiveFilterPills(cal.filters, filterBarSchema),
-        items:           scopedEvents,
-      })}
+      {!toolbarSlot && customFilters}
     </>
   );
 }

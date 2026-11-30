@@ -30,7 +30,7 @@ import {
   CAR_PROFILE,
   WALKING_PROFILE,
   AIRLINER,
-} from 'works-calendar';
+} from 'works-calendar/dispatch';
 
 const SEA = { lat: 47.45, lon: -122.31 };
 const DEN = { lat: 39.86, lon: -104.67 }; // ~1644 km
@@ -63,7 +63,7 @@ dispatch view uses to read `event.meta.travelMode` / `asset.meta.travelMode`.
 about a full `TravelProfile` instead of one speed.
 
 ```ts
-import { evaluateTravelFeasibility, travelFeasibilityRule } from 'works-calendar';
+import { evaluateTravelFeasibility, travelFeasibilityRule } from 'works-calendar/dispatch';
 
 const rule = travelFeasibilityRule('truck-travel', 'car', { severity: 'soft' });
 

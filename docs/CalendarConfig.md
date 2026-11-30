@@ -184,7 +184,7 @@ Four presets ship as starting points for the wizard's first step:
 | `custom`    | (none)                | (none)                                                       |
 
 ```ts
-import { applyProfilePreset, listProfilePresets } from 'works-calendar';
+import { applyProfilePreset, listProfilePresets } from 'works-calendar/setup';
 
 // Wizard first-step picker:
 const presets = listProfilePresets();   // ProfilePreset[]
@@ -267,7 +267,7 @@ button; hosts can call it from onboarding flows without re-implementing
 industry-specific fixtures.
 
 ```ts
-import { getProfileSampleData, applyProfileSampleData } from 'works-calendar';
+import { getProfileSampleData, applyProfileSampleData } from 'works-calendar/setup';
 
 // Inspect what a profile's sample data looks like:
 const sample = getProfileSampleData('trucking');

@@ -21,7 +21,7 @@ import { format } from 'date-fns';
 import {
   Plus, Trash2, RefreshCw, AlertCircle, CheckCircle,
   Link, FileSpreadsheet,
-} from 'lucide-react';
+} from './icons';
 import { fetchAndParseICS } from '../core/icalParser';
 import type { WorksCalendarEvent } from '../types/events';
 import styles from './ConfigPanel.module.css';

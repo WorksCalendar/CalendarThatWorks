@@ -1,0 +1,1624 @@
+/*
+ * Static utility classes for the Dispatch and Planner views.
+ *
+ * Generated once from the Tailwind classes those views use; Tailwind is no
+ * longer a dependency. Everything, including the Preflight-style reset, is
+ * scoped to elements inside `.wc-tw` via :where() (zero specificity), so
+ * nothing leaks into the host page. Put new styling for these views in CSS
+ * Modules rather than adding utility classes here.
+ */
+
+:where(.wc-tw) {
+  --radius: 0.25rem;
+}
+
+:where(.wc-tw, .wc-tw *), :where(.wc-tw, .wc-tw *)::before, :where(.wc-tw, .wc-tw *)::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+:where(.wc-tw, .wc-tw *)::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+/*
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+*/
+
+/*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+:where(.wc-tw, .wc-tw *),
+:where(.wc-tw, .wc-tw *)::before,
+:where(.wc-tw, .wc-tw *)::after {
+  box-sizing: border-box;
+  /* 1 */
+  border-width: 0;
+  /* 2 */
+  border-style: solid;
+  /* 2 */
+  border-color: #e5e7eb;
+  /* 2 */
+}
+
+:where(.wc-tw, .wc-tw *)::before,
+:where(.wc-tw, .wc-tw *)::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+:where(.wc-tw),
+:where(.wc-tw) {
+  line-height: 1.5;
+  /* 1 */
+  -webkit-text-size-adjust: 100%;
+  /* 2 */
+  -moz-tab-size: 4;
+  /* 3 */
+  -o-tab-size: 4;
+     tab-size: 4;
+  /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* 4 */
+  font-feature-settings: normal;
+  /* 5 */
+  font-variation-settings: normal;
+  /* 6 */
+  -webkit-tap-highlight-color: transparent;
+  /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+:where(.wc-tw) hr {
+  height: 0;
+  /* 1 */
+  color: inherit;
+  /* 2 */
+  border-top-width: 1px;
+  /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+:where(.wc-tw) abbr:where([title]) {
+  -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+:where(.wc-tw) h1,
+:where(.wc-tw) h2,
+:where(.wc-tw) h3,
+:where(.wc-tw) h4,
+:where(.wc-tw) h5,
+:where(.wc-tw) h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+:where(.wc-tw) a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+:where(.wc-tw) b,
+:where(.wc-tw) strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+:where(.wc-tw) code,
+:where(.wc-tw) kbd,
+:where(.wc-tw) samp,
+:where(.wc-tw) pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* 1 */
+  font-feature-settings: normal;
+  /* 2 */
+  font-variation-settings: normal;
+  /* 3 */
+  font-size: 1em;
+  /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+:where(.wc-tw) small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+:where(.wc-tw) sub,
+:where(.wc-tw) sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+:where(.wc-tw) sub {
+  bottom: -0.25em;
+}
+
+:where(.wc-tw) sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+:where(.wc-tw) table {
+  text-indent: 0;
+  /* 1 */
+  border-color: inherit;
+  /* 2 */
+  border-collapse: collapse;
+  /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+:where(.wc-tw) button,
+:where(.wc-tw) input,
+:where(.wc-tw) optgroup,
+:where(.wc-tw) select,
+:where(.wc-tw) textarea {
+  font-family: inherit;
+  /* 1 */
+  font-feature-settings: inherit;
+  /* 1 */
+  font-variation-settings: inherit;
+  /* 1 */
+  font-size: 100%;
+  /* 1 */
+  font-weight: inherit;
+  /* 1 */
+  line-height: inherit;
+  /* 1 */
+  letter-spacing: inherit;
+  /* 1 */
+  color: inherit;
+  /* 1 */
+  margin: 0;
+  /* 2 */
+  padding: 0;
+  /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+:where(.wc-tw) button,
+:where(.wc-tw) select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+:where(.wc-tw) button,
+:where(.wc-tw) input:where([type='button']),
+:where(.wc-tw) input:where([type='reset']),
+:where(.wc-tw) input:where([type='submit']) {
+  -webkit-appearance: button;
+  /* 1 */
+  background-color: transparent;
+  /* 2 */
+  background-image: none;
+  /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:where(.wc-tw) :-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:where(.wc-tw) :-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+:where(.wc-tw) progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+:where(.wc-tw) ::-webkit-inner-spin-button,
+:where(.wc-tw) ::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+:where(.wc-tw) [type='search'] {
+  -webkit-appearance: textfield;
+  /* 1 */
+  outline-offset: -2px;
+  /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+:where(.wc-tw) ::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+:where(.wc-tw) ::-webkit-file-upload-button {
+  -webkit-appearance: button;
+  /* 1 */
+  font: inherit;
+  /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+:where(.wc-tw) summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+:where(.wc-tw) blockquote,
+:where(.wc-tw) dl,
+:where(.wc-tw) dd,
+:where(.wc-tw) h1,
+:where(.wc-tw) h2,
+:where(.wc-tw) h3,
+:where(.wc-tw) h4,
+:where(.wc-tw) h5,
+:where(.wc-tw) h6,
+:where(.wc-tw) hr,
+:where(.wc-tw) figure,
+:where(.wc-tw) p,
+:where(.wc-tw) pre {
+  margin: 0;
+}
+
+:where(.wc-tw) fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.wc-tw) legend {
+  padding: 0;
+}
+
+:where(.wc-tw) ol,
+:where(.wc-tw) ul,
+:where(.wc-tw) menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+
+:where(.wc-tw) dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+:where(.wc-tw) textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+:where(.wc-tw) input::-moz-placeholder, :where(.wc-tw) textarea::-moz-placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+:where(.wc-tw) input::placeholder,
+:where(.wc-tw) textarea::placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+:where(.wc-tw) button,
+:where(.wc-tw) [role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+
+:where(.wc-tw) :disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+:where(.wc-tw) img,
+:where(.wc-tw) svg,
+:where(.wc-tw) video,
+:where(.wc-tw) canvas,
+:where(.wc-tw) audio,
+:where(.wc-tw) iframe,
+:where(.wc-tw) embed,
+:where(.wc-tw) object {
+  display: block;
+  /* 1 */
+  vertical-align: middle;
+  /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+:where(.wc-tw) img,
+:where(.wc-tw) video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+
+:where(.wc-tw) [hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+:where(.wc-tw) .pointer-events-none {
+  pointer-events: none
+}
+
+:where(.wc-tw) .visible {
+  visibility: visible
+}
+
+:where(.wc-tw) .fixed {
+  position: fixed
+}
+
+:where(.wc-tw) .absolute {
+  position: absolute
+}
+
+:where(.wc-tw) .relative {
+  position: relative
+}
+
+:where(.wc-tw) .inset-0 {
+  inset: 0px
+}
+
+:where(.wc-tw) .bottom-0 {
+  bottom: 0px
+}
+
+:where(.wc-tw) .bottom-3 {
+  bottom: 0.75rem
+}
+
+:where(.wc-tw) .left-3 {
+  left: 0.75rem
+}
+
+:where(.wc-tw) .right-3 {
+  right: 0.75rem
+}
+
+:where(.wc-tw) .top-0 {
+  top: 0px
+}
+
+:where(.wc-tw) .top-3 {
+  top: 0.75rem
+}
+
+:where(.wc-tw) .mx-1 {
+  margin-left: 0.25rem;
+  margin-right: 0.25rem
+}
+
+:where(.wc-tw) .mx-auto {
+  margin-left: auto;
+  margin-right: auto
+}
+
+:where(.wc-tw) .mb-0\.5 {
+  margin-bottom: 0.125rem
+}
+
+:where(.wc-tw) .mb-1\.5 {
+  margin-bottom: 0.375rem
+}
+
+:where(.wc-tw) .mb-3 {
+  margin-bottom: 0.75rem
+}
+
+:where(.wc-tw) .ml-1 {
+  margin-left: 0.25rem
+}
+
+:where(.wc-tw) .ml-1\.5 {
+  margin-left: 0.375rem
+}
+
+:where(.wc-tw) .mt-0\.5 {
+  margin-top: 0.125rem
+}
+
+:where(.wc-tw) .mt-1 {
+  margin-top: 0.25rem
+}
+
+:where(.wc-tw) .mt-2 {
+  margin-top: 0.5rem
+}
+
+:where(.wc-tw) .mt-2\.5 {
+  margin-top: 0.625rem
+}
+
+:where(.wc-tw) .inline-block {
+  display: inline-block
+}
+
+:where(.wc-tw) .inline {
+  display: inline
+}
+
+:where(.wc-tw) .flex {
+  display: flex
+}
+
+:where(.wc-tw) .table {
+  display: table
+}
+
+:where(.wc-tw) .grid {
+  display: grid
+}
+
+:where(.wc-tw) .h-0 {
+  height: 0px
+}
+
+:where(.wc-tw) .h-1 {
+  height: 0.25rem
+}
+
+:where(.wc-tw) .h-10 {
+  height: 2.5rem
+}
+
+:where(.wc-tw) .h-2 {
+  height: 0.5rem
+}
+
+:where(.wc-tw) .h-3 {
+  height: 0.75rem
+}
+
+:where(.wc-tw) .h-44 {
+  height: 11rem
+}
+
+:where(.wc-tw) .h-6 {
+  height: 1.5rem
+}
+
+:where(.wc-tw) .h-7 {
+  height: 1.75rem
+}
+
+:where(.wc-tw) .h-9 {
+  height: 2.25rem
+}
+
+:where(.wc-tw) .h-full {
+  height: 100%
+}
+
+:where(.wc-tw) .min-h-0 {
+  min-height: 0px
+}
+
+:where(.wc-tw) .w-14 {
+  width: 3.5rem
+}
+
+:where(.wc-tw) .w-16 {
+  width: 4rem
+}
+
+:where(.wc-tw) .w-2 {
+  width: 0.5rem
+}
+
+:where(.wc-tw) .w-20 {
+  width: 5rem
+}
+
+:where(.wc-tw) .w-3 {
+  width: 0.75rem
+}
+
+:where(.wc-tw) .w-56 {
+  width: 14rem
+}
+
+:where(.wc-tw) .w-64 {
+  width: 16rem
+}
+
+:where(.wc-tw) .w-7 {
+  width: 1.75rem
+}
+
+:where(.wc-tw) .w-8 {
+  width: 2rem
+}
+
+:where(.wc-tw) .w-9 {
+  width: 2.25rem
+}
+
+:where(.wc-tw) .w-full {
+  width: 100%
+}
+
+:where(.wc-tw) .min-w-0 {
+  min-width: 0px
+}
+
+:where(.wc-tw) .min-w-\[52px\] {
+  min-width: 52px
+}
+
+:where(.wc-tw) .max-w-\[1200px\] {
+  max-width: 1200px
+}
+
+:where(.wc-tw) .max-w-\[120px\] {
+  max-width: 120px
+}
+
+:where(.wc-tw) .flex-1 {
+  flex: 1 1 0%
+}
+
+:where(.wc-tw) .flex-shrink-0 {
+  flex-shrink: 0
+}
+
+:where(.wc-tw) .shrink-0 {
+  flex-shrink: 0
+}
+
+:where(.wc-tw) .transform {
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
+}
+
+@keyframes wc-pulse {
+  50% {
+    opacity: .5
+  }
+}
+
+:where(.wc-tw) .animate-pulse {
+  animation: wc-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite
+}
+
+:where(.wc-tw) .cursor-not-allowed {
+  cursor: not-allowed
+}
+
+:where(.wc-tw) .cursor-pointer {
+  cursor: pointer
+}
+
+:where(.wc-tw) .grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr))
+}
+
+:where(.wc-tw) .flex-col {
+  flex-direction: column
+}
+
+:where(.wc-tw) .flex-wrap {
+  flex-wrap: wrap
+}
+
+:where(.wc-tw) .items-start {
+  align-items: flex-start
+}
+
+:where(.wc-tw) .items-center {
+  align-items: center
+}
+
+:where(.wc-tw) .items-baseline {
+  align-items: baseline
+}
+
+:where(.wc-tw) .justify-center {
+  justify-content: center
+}
+
+:where(.wc-tw) .justify-between {
+  justify-content: space-between
+}
+
+:where(.wc-tw) .gap-0 {
+  gap: 0px
+}
+
+:where(.wc-tw) .gap-1 {
+  gap: 0.25rem
+}
+
+:where(.wc-tw) .gap-1\.5 {
+  gap: 0.375rem
+}
+
+:where(.wc-tw) .gap-2 {
+  gap: 0.5rem
+}
+
+:where(.wc-tw) .gap-3 {
+  gap: 0.75rem
+}
+
+:where(.wc-tw) .gap-4 {
+  gap: 1rem
+}
+
+:where(.wc-tw) .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.375rem * var(--tw-space-y-reverse))
+}
+
+:where(.wc-tw) .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.5rem * var(--tw-space-y-reverse))
+}
+
+:where(.wc-tw) .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(1rem * var(--tw-space-y-reverse))
+}
+
+:where(.wc-tw) .overflow-auto {
+  overflow: auto
+}
+
+:where(.wc-tw) .overflow-hidden {
+  overflow: hidden
+}
+
+:where(.wc-tw) .overflow-x-auto {
+  overflow-x: auto
+}
+
+:where(.wc-tw) .overflow-y-auto {
+  overflow-y: auto
+}
+
+:where(.wc-tw) .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+:where(.wc-tw) .whitespace-nowrap {
+  white-space: nowrap
+}
+
+:where(.wc-tw) .rounded {
+  border-radius: 0.25rem
+}
+
+:where(.wc-tw) .rounded-full {
+  border-radius: 9999px
+}
+
+:where(.wc-tw) .rounded-lg {
+  border-radius: var(--radius)
+}
+
+:where(.wc-tw) .rounded-md {
+  border-radius: calc(var(--radius) - 2px)
+}
+
+:where(.wc-tw) .rounded-sm {
+  border-radius: calc(var(--radius) - 4px)
+}
+
+:where(.wc-tw) .border {
+  border-width: 1px
+}
+
+:where(.wc-tw) .border-b {
+  border-bottom-width: 1px
+}
+
+:where(.wc-tw) .border-b-2 {
+  border-bottom-width: 2px
+}
+
+:where(.wc-tw) .border-l {
+  border-left-width: 1px
+}
+
+:where(.wc-tw) .border-l-2 {
+  border-left-width: 2px
+}
+
+:where(.wc-tw) .border-r {
+  border-right-width: 1px
+}
+
+:where(.wc-tw) .border-r-2 {
+  border-right-width: 2px
+}
+
+:where(.wc-tw) .border-t-2 {
+  border-top-width: 2px
+}
+
+:where(.wc-tw) .border-dashed {
+  border-style: dashed
+}
+
+:where(.wc-tw) .border-\[\#3d2b1f\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(61 43 31 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .border-\[\#3d2b1f\]\/10 {
+  border-color: rgb(61 43 31 / 0.1)
+}
+
+:where(.wc-tw) .border-\[\#3d2b1f\]\/15 {
+  border-color: rgb(61 43 31 / 0.15)
+}
+
+:where(.wc-tw) .border-\[\#3d2b1f\]\/20 {
+  border-color: rgb(61 43 31 / 0.2)
+}
+
+:where(.wc-tw) .border-\[\#3d2b1f\]\/30 {
+  border-color: rgb(61 43 31 / 0.3)
+}
+
+:where(.wc-tw) .border-\[\#999\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(153 153 153 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .border-\[\#c0392b\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(192 57 43 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .border-\[\#c0392b\]\/60 {
+  border-color: rgb(192 57 43 / 0.6)
+}
+
+:where(.wc-tw) .border-amber-500\/25 {
+  border-color: rgb(245 158 11 / 0.25)
+}
+
+:where(.wc-tw) .border-black\/15 {
+  border-color: rgb(0 0 0 / 0.15)
+}
+
+:where(.wc-tw) .border-green-500\/20 {
+  border-color: rgb(34 197 94 / 0.2)
+}
+
+:where(.wc-tw) .border-neutral-600\/30 {
+  border-color: rgb(82 82 82 / 0.3)
+}
+
+:where(.wc-tw) .border-neutral-700 {
+  --tw-border-opacity: 1;
+  border-color: rgb(64 64 64 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .border-neutral-800 {
+  --tw-border-opacity: 1;
+  border-color: rgb(38 38 38 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .border-neutral-800\/50 {
+  border-color: rgb(38 38 38 / 0.5)
+}
+
+:where(.wc-tw) .border-red-500\/25 {
+  border-color: rgb(239 68 68 / 0.25)
+}
+
+:where(.wc-tw) .border-sky-500 {
+  --tw-border-opacity: 1;
+  border-color: rgb(14 165 233 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .border-sky-500\/30 {
+  border-color: rgb(14 165 233 / 0.3)
+}
+
+:where(.wc-tw) .border-sky-500\/40 {
+  border-color: rgb(14 165 233 / 0.4)
+}
+
+:where(.wc-tw) .border-white\/50 {
+  border-color: rgb(255 255 255 / 0.5)
+}
+
+:where(.wc-tw) .bg-\[\#3d2b1f\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(61 43 31 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-\[\#b7791f\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(183 121 31 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-\[\#c0392b\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(192 57 43 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-\[\#d4c4a8\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(212 196 168 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-\[\#f5e6c8\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(245 230 200 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-\[\#f5e6c8\]\/90 {
+  background-color: rgb(245 230 200 / 0.9)
+}
+
+:where(.wc-tw) .bg-amber-500\/10 {
+  background-color: rgb(245 158 11 / 0.1)
+}
+
+:where(.wc-tw) .bg-amber-500\/15 {
+  background-color: rgb(245 158 11 / 0.15)
+}
+
+:where(.wc-tw) .bg-green-500\/10 {
+  background-color: rgb(34 197 94 / 0.1)
+}
+
+:where(.wc-tw) .bg-green-500\/15 {
+  background-color: rgb(34 197 94 / 0.15)
+}
+
+:where(.wc-tw) .bg-neutral-700 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(64 64 64 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-neutral-700\/30 {
+  background-color: rgb(64 64 64 / 0.3)
+}
+
+:where(.wc-tw) .bg-neutral-800 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(38 38 38 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-neutral-800\/40 {
+  background-color: rgb(38 38 38 / 0.4)
+}
+
+:where(.wc-tw) .bg-neutral-800\/50 {
+  background-color: rgb(38 38 38 / 0.5)
+}
+
+:where(.wc-tw) .bg-neutral-900 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(23 23 23 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-neutral-900\/60 {
+  background-color: rgb(23 23 23 / 0.6)
+}
+
+:where(.wc-tw) .bg-neutral-950 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(10 10 10 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-red-500\/10 {
+  background-color: rgb(239 68 68 / 0.1)
+}
+
+:where(.wc-tw) .bg-sky-400 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(56 189 248 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-sky-500\/10 {
+  background-color: rgb(14 165 233 / 0.1)
+}
+
+:where(.wc-tw) .bg-sky-500\/15 {
+  background-color: rgb(14 165 233 / 0.15)
+}
+
+:where(.wc-tw) .bg-sky-500\/20 {
+  background-color: rgb(14 165 233 / 0.2)
+}
+
+:where(.wc-tw) .bg-sky-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(2 132 199 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .bg-transparent {
+  background-color: transparent
+}
+
+:where(.wc-tw) .p-2 {
+  padding: 0.5rem
+}
+
+:where(.wc-tw) .p-4 {
+  padding: 1rem
+}
+
+:where(.wc-tw) .px-1 {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem
+}
+
+:where(.wc-tw) .px-1\.5 {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem
+}
+
+:where(.wc-tw) .px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem
+}
+
+:where(.wc-tw) .px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem
+}
+
+:where(.wc-tw) .px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem
+}
+
+:where(.wc-tw) .px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem
+}
+
+:where(.wc-tw) .py-0\.5 {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem
+}
+
+:where(.wc-tw) .py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem
+}
+
+:where(.wc-tw) .py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem
+}
+
+:where(.wc-tw) .py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem
+}
+
+:where(.wc-tw) .py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem
+}
+
+:where(.wc-tw) .py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem
+}
+
+:where(.wc-tw) .pb-8 {
+  padding-bottom: 2rem
+}
+
+:where(.wc-tw) .pr-3 {
+  padding-right: 0.75rem
+}
+
+:where(.wc-tw) .pt-1 {
+  padding-top: 0.25rem
+}
+
+:where(.wc-tw) .pt-2 {
+  padding-top: 0.5rem
+}
+
+:where(.wc-tw) .pt-4 {
+  padding-top: 1rem
+}
+
+:where(.wc-tw) .text-left {
+  text-align: left
+}
+
+:where(.wc-tw) .text-center {
+  text-align: center
+}
+
+:where(.wc-tw) .text-right {
+  text-align: right
+}
+
+:where(.wc-tw) .font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
+}
+
+:where(.wc-tw) .font-serif {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif
+}
+
+:where(.wc-tw) .text-\[10px\] {
+  font-size: 10px
+}
+
+:where(.wc-tw) .text-\[11px\] {
+  font-size: 11px
+}
+
+:where(.wc-tw) .text-\[12px\] {
+  font-size: 12px
+}
+
+:where(.wc-tw) .text-\[15px\] {
+  font-size: 15px
+}
+
+:where(.wc-tw) .text-\[7px\] {
+  font-size: 7px
+}
+
+:where(.wc-tw) .text-\[9px\] {
+  font-size: 9px
+}
+
+:where(.wc-tw) .text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem
+}
+
+:where(.wc-tw) .font-bold {
+  font-weight: 700
+}
+
+:where(.wc-tw) .font-medium {
+  font-weight: 500
+}
+
+:where(.wc-tw) .font-normal {
+  font-weight: 400
+}
+
+:where(.wc-tw) .font-semibold {
+  font-weight: 600
+}
+
+:where(.wc-tw) .uppercase {
+  text-transform: uppercase
+}
+
+:where(.wc-tw) .italic {
+  font-style: italic
+}
+
+:where(.wc-tw) .leading-tight {
+  line-height: 1.25
+}
+
+:where(.wc-tw) .tracking-wide {
+  letter-spacing: 0.025em
+}
+
+:where(.wc-tw) .tracking-wider {
+  letter-spacing: 0.05em
+}
+
+:where(.wc-tw) .text-\[\#3d2b1f\] {
+  --tw-text-opacity: 1;
+  color: rgb(61 43 31 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-\[\#5a3e2b\] {
+  --tw-text-opacity: 1;
+  color: rgb(90 62 43 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-\[\#7a6e5b\] {
+  --tw-text-opacity: 1;
+  color: rgb(122 110 91 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-\[\#b7791f\] {
+  --tw-text-opacity: 1;
+  color: rgb(183 121 31 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-\[\#c0392b\] {
+  --tw-text-opacity: 1;
+  color: rgb(192 57 43 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-\[\#f5e6c8\] {
+  --tw-text-opacity: 1;
+  color: rgb(245 230 200 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-amber-300 {
+  --tw-text-opacity: 1;
+  color: rgb(252 211 77 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-amber-400 {
+  --tw-text-opacity: 1;
+  color: rgb(251 191 36 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-green-300 {
+  --tw-text-opacity: 1;
+  color: rgb(134 239 172 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-green-400 {
+  --tw-text-opacity: 1;
+  color: rgb(74 222 128 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-neutral-100 {
+  --tw-text-opacity: 1;
+  color: rgb(245 245 245 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-neutral-200 {
+  --tw-text-opacity: 1;
+  color: rgb(229 229 229 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-neutral-300 {
+  --tw-text-opacity: 1;
+  color: rgb(212 212 212 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-neutral-400 {
+  --tw-text-opacity: 1;
+  color: rgb(163 163 163 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-neutral-500 {
+  --tw-text-opacity: 1;
+  color: rgb(115 115 115 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-neutral-600 {
+  --tw-text-opacity: 1;
+  color: rgb(82 82 82 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-red-300 {
+  --tw-text-opacity: 1;
+  color: rgb(252 165 165 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-sky-300 {
+  --tw-text-opacity: 1;
+  color: rgb(125 211 252 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-sky-400 {
+  --tw-text-opacity: 1;
+  color: rgb(56 189 248 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .text-white\/50 {
+  color: rgb(255 255 255 / 0.5)
+}
+
+:where(.wc-tw) .text-white\/60 {
+  color: rgb(255 255 255 / 0.6)
+}
+
+:where(.wc-tw) .text-white\/80 {
+  color: rgb(255 255 255 / 0.8)
+}
+
+:where(.wc-tw) .placeholder-neutral-600::-moz-placeholder {
+  --tw-placeholder-opacity: 1;
+  color: rgb(82 82 82 / var(--tw-placeholder-opacity, 1))
+}
+
+:where(.wc-tw) .placeholder-neutral-600::placeholder {
+  --tw-placeholder-opacity: 1;
+  color: rgb(82 82 82 / var(--tw-placeholder-opacity, 1))
+}
+
+:where(.wc-tw) .opacity-50 {
+  opacity: 0.5
+}
+
+:where(.wc-tw) .opacity-80 {
+  opacity: 0.8
+}
+
+:where(.wc-tw) .shadow {
+  --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+:where(.wc-tw) .shadow-inner {
+  --tw-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: inset 0 2px 4px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+:where(.wc-tw) .outline-none {
+  outline: 2px solid transparent;
+  outline-offset: 2px
+}
+
+:where(.wc-tw) .outline {
+  outline-style: solid
+}
+
+:where(.wc-tw) .ring {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)
+}
+
+:where(.wc-tw) .filter {
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)
+}
+
+:where(.wc-tw) .transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms
+}
+
+:where(.wc-tw) .transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms
+}
+
+:where(.wc-tw) .last\:border-r-0:last-child {
+  border-right-width: 0px
+}
+
+:where(.wc-tw) .hover\:z-10:hover {
+  z-index: 10
+}
+
+:where(.wc-tw) .hover\:border-neutral-600:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(82 82 82 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:border-neutral-700:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(64 64 64 / var(--tw-border-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:bg-\[\#3d2b1f\]\/10:hover {
+  background-color: rgb(61 43 31 / 0.1)
+}
+
+:where(.wc-tw) .hover\:bg-\[\#3d2b1f\]\/5:hover {
+  background-color: rgb(61 43 31 / 0.05)
+}
+
+:where(.wc-tw) .hover\:bg-neutral-700:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(64 64 64 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:bg-neutral-800\/30:hover {
+  background-color: rgb(38 38 38 / 0.3)
+}
+
+:where(.wc-tw) .hover\:bg-neutral-800\/60:hover {
+  background-color: rgb(38 38 38 / 0.6)
+}
+
+:where(.wc-tw) .hover\:bg-sky-500:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(14 165 233 / var(--tw-bg-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:text-neutral-200:hover {
+  --tw-text-opacity: 1;
+  color: rgb(229 229 229 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:text-neutral-300:hover {
+  --tw-text-opacity: 1;
+  color: rgb(212 212 212 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:text-sky-300:hover {
+  --tw-text-opacity: 1;
+  color: rgb(125 211 252 / var(--tw-text-opacity, 1))
+}
+
+:where(.wc-tw) .hover\:ring-2:hover {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)
+}
+
+:where(.wc-tw) .hover\:ring-\[\#3d2b1f\]:hover {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(61 43 31 / var(--tw-ring-opacity, 1))
+}
+
+:where(.wc-tw) .focus\:z-10:focus {
+  z-index: 10
+}
+
+:where(.wc-tw) .focus\:border-sky-500\/50:focus {
+  border-color: rgb(14 165 233 / 0.5)
+}
+
+:where(.wc-tw) .focus\:outline-none:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px
+}
+
+:where(.wc-tw) .focus\:ring-2:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)
+}
+
+:where(.wc-tw) .focus\:ring-\[\#3d2b1f\]:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(61 43 31 / var(--tw-ring-opacity, 1))
+}
+
+@media (min-width: 640px) {
+  :where(.wc-tw) .sm\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+  }
+
+  :where(.wc-tw) .sm\:px-7 {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem
+  }
+}
+
+@media (min-width: 1024px) {
+  :where(.wc-tw) .lg\:grid-cols-\[1fr_420px\] {
+    grid-template-columns: 1fr 420px
+  }
+}

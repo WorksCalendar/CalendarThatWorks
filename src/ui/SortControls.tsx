@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Plus, X, ArrowUp, ArrowDown } from 'lucide-react'
+import { Plus, X, ArrowUp, ArrowDown } from './icons'
 import type { SortConfig, SortDirection } from '../types/grouping.ts'
 import styles from '../styles/SortControls.module.css'
 

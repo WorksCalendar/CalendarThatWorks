@@ -21,7 +21,7 @@ import {
   addDays, startOfDay, format, isToday, isWeekend,
   differenceInCalendarDays, min, max,
 } from 'date-fns';
-import { Phone } from 'lucide-react';
+import { Phone } from '../ui/icons';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import styles from './BaseGanttView.module.css';
 import type { CalendarViewEvent } from '../types/ui';
@@ -409,7 +409,7 @@ export default function BaseGanttView({
           onClick={() => onEventClick?.(ev)}
           title={`${ev.title ?? ''}  ·  ${format(ev.start, 'PPp')} – ${format(ev.end, 'PPp')}`}
         >
-          <span className={styles['barLabel']}>{ev.title ?? 'Event'}</span>
+          <span className={styles['barLabel']}>{ctx.renderEventContent?.(ev, { view: 'base', isCompact: true, color: bg }) ?? ev.title}</span>
         </button>
       );
     });

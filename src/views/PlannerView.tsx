@@ -22,8 +22,8 @@ import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Boxes, Plus, TriangleAlert, Clock, CircleCheck, ChevronDown, Send, FileText,
-} from 'lucide-react';
-import '../styles/tailwind.css';
+} from '../ui/icons';
+import '../styles/utilities.css';
 
 // ─── Agnostic data model ────────────────────────────────────────────────────
 
@@ -236,6 +236,7 @@ export default function PlannerView({
   }, [dutyHours]);
 
   return (
+    <div className="wc-tw" style={{ height: '100%' }}>
     <div className="h-full flex flex-col bg-neutral-950 text-neutral-100 overflow-hidden">
       {/* Header — title + inline view switcher (no demo banner, no gradient) */}
       <div className="shrink-0 border-b border-neutral-800 bg-neutral-900/60 px-4 sm:px-7 py-3 flex items-center gap-4">
@@ -482,6 +483,7 @@ export default function PlannerView({
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }

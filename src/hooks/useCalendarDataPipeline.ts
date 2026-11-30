@@ -1,14 +1,15 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFetchEvents } from './useFetchEvents';
 import { useSourceStore } from './useSourceStore';
 import { useSourceAggregator } from './useSourceAggregator';
 import { useRealtimeEvents } from './useRealtimeEvents';
 import type { SupabaseRealtimeClientLike } from './useRealtimeEvents';
-import { normalizeEvents } from 'works-calendar-engine';
 import { useCalendarEngine } from './useCalendarEngine';
 import { useTabScopedEvents } from './useTabScopedEvents';
 import { shiftEmployeeIdsAt } from './useShiftOverlap';
-import { viewRange, ALL_VIEWS } from '../core/calendarViewConfig';
+import { viewRange } from '../core/calendarViewConfig';
+import { mergeEventSources } from '../core/mergeEventSources';
+import type { CalendarViewDefinition } from '../views/viewDefinition';
 import { applyFilters, getCategories, getResources } from '../filters/filterEngine';
 import { sortEvents } from '../core/sortEngine';
 import { viewScopedSchema } from '../filters/filterSchema';
@@ -17,7 +18,6 @@ import { SCHEDULE_WORKFLOW_CATEGORIES } from 'works-calendar-engine';
 import type { AnnouncerRef } from '../ui/ScreenReaderAnnouncer';
 import type { CalendarView as EngineView } from 'works-calendar-engine';
 import type { WorksCalendarProps } from '../WorksCalendar.types';
-import type { WorksCalendarEvent } from '../types/events';
 import type { FilterField } from '../filters/filterSchema';
 import type { SortConfig } from '../types/grouping.ts';
 import type { CalObject } from './useCalendarSetup';
@@ -31,8 +31,7 @@ export interface UseCalendarDataPipelineInput {
   fetchEvents: WorksCalendarProps['fetchEvents'];
   icalFeeds: WorksCalendarProps['icalFeeds'];
   calendarId: string;
-  supabaseUrl: string | undefined;
-  supabaseKey: string | undefined;
+  supabaseClient: SupabaseRealtimeClientLike | undefined;
   supabaseTable: string | undefined;
   supabaseFilter: string | undefined;
   rawPools: WorksCalendarProps['pools'];
@@ -47,6 +46,14 @@ export interface UseCalendarDataPipelineInput {
   schema: FilterField[];
   activeSort: SortConfig[] | null;
   initialView: string | undefined;
+  /** The views this calendar offers. */
+  viewDefs: readonly CalendarViewDefinition[];
+  /**
+   * WorksCalendar behaviour: hide views that aren't `alwaysOn` unless the
+   * owner config lists them in `display.enabledViews`. Calendar shows every
+   * view it is given.
+   */
+  respectEnabledViews: boolean;
 }
 
 /**
@@ -59,7 +66,7 @@ export interface UseCalendarDataPipelineInput {
  *      calendarId (`isNewCalendar`); prevents re-applying on every user navigation.
  *   3. The current `calView` — if still enabled (no change needed).
  *   4. `configDefault` as a general invalid-view fallback (even after initial application).
- *   5. `'month'` (always-on view, guaranteed to exist).
+ *   5. `'month'` if offered, else the first view.
  *
  * When `isNewCalendar` is false the caller has already done the initial
  * resolution: we only need to recover from an invalid current view, so we
@@ -83,24 +90,28 @@ export function resolveActiveView({
     if (configDefault && enabledIds.has(configDefault)) return configDefault;
     if (enabledIds.has(calView)) return calView;
   }
-  return configDefault && enabledIds.has(configDefault) ? configDefault : 'month';
+  if (configDefault && enabledIds.has(configDefault)) return configDefault;
+  // Month when available (always, for WorksCalendar); otherwise the first view.
+  return enabledIds.has('month') ? 'month' : (enabledIds.values().next().value ?? 'month');
 }
 
 export function useCalendarDataPipeline({
   cal, ownerCfg, weekStartDay,
   rawEvents, fetchEvents, icalFeeds, calendarId,
-  supabaseUrl, supabaseKey, supabaseTable, supabaseFilter,
+  supabaseClient, supabaseTable, supabaseFilter,
   rawPools, businessHours, blockedWindows, onPoolsChange,
   configuredEmployees, effectiveAssets, selectedBaseIds,
   assetRequestCategories, categoriesConfig, schema, activeSort, initialView,
+  viewDefs, respectEnabledViews,
 }: UseCalendarDataPipelineInput) {
+  const customRange = viewDefs.find((v) => v.id === cal.view)?.range;
   const range = useMemo(
-    () => viewRange(cal.view, cal.currentDate, weekStartDay),
-    [cal.view, cal.currentDate, weekStartDay],
+    () => customRange ? customRange(cal.currentDate, weekStartDay) : viewRange(cal.view, cal.currentDate, weekStartDay),
+    [cal.view, cal.currentDate, weekStartDay, customRange],
   );
 
   const { fetchedEvents, loading: fetchLoading } = useFetchEvents(
-    fetchEvents, cal.view, cal.currentDate, weekStartDay,
+    fetchEvents, cal.view, cal.currentDate, weekStartDay, customRange,
   );
 
   const sourceStore = useSourceStore(calendarId);
@@ -110,42 +121,18 @@ export function useCalendarDataPipeline({
     sourceStore: sourceStore as unknown as Parameters<typeof useSourceAggregator>[0]['sourceStore'],
   });
 
-  const [supabaseClient, setSupabaseClient] = useState<SupabaseRealtimeClientLike | null>(null);
-  useEffect(() => {
-    if (!supabaseUrl || !supabaseKey) return;
-    if (!supabaseUrl.includes('localhost')) {
-      console.warn('[WorksCalendar] Supabase anon key is public. Ensure Row-Level Security (RLS) is enabled on ALL tables accessed by this calendar.');
-    }
-    import('@supabase/supabase-js')
-      .then(({ createClient }) => setSupabaseClient(createClient(supabaseUrl, supabaseKey) as unknown as SupabaseRealtimeClientLike))
-      .catch(() => console.warn('[WorksCalendar] @supabase/supabase-js not installed.'));
-  }, [supabaseUrl, supabaseKey]);
-
   const { events: realtimeEvents } = useRealtimeEvents({
-    supabaseClient,
+    supabaseClient: supabaseClient ?? null,
     table:  supabaseTable,
     filter: supabaseFilter,
   });
 
-  const allNormalized = useMemo(() => {
-    // Heterogeneous inputs (host events, fetched events, CSV/ICS source rows,
-    // realtime rows) are reconciled by id here, then normalized into the
-    // canonical event shape.
-    const incoming = [
-      ...(rawEvents ?? []), ...fetchedEvents, ...sourceEvents, ...realtimeEvents,
-    ] as unknown as WorksCalendarEvent[];
-    const map = new Map<string, WorksCalendarEvent>();
-    const noId: WorksCalendarEvent[] = [];
-    incoming.forEach(ev => {
-      // A null/undefined/primitive entry from any of the four sources would
-      // crash on `.id` here (and again in `normalizeEvent`) — skip it.
-      if (ev == null || typeof ev !== 'object') return;
-      const id = (ev as { id?: unknown }).id;
-      if (id != null && String(id) !== '') map.set(String(id), ev);
-      else noId.push(ev);
-    });
-    return normalizeEvents([...map.values(), ...noId]);
-  }, [rawEvents, fetchedEvents, sourceEvents, realtimeEvents]);
+  // Heterogeneous inputs (host events, fetched events, CSV/ICS source rows,
+  // realtime rows) are reconciled by id, then normalized.
+  const allNormalized = useMemo(
+    () => mergeEventSources(rawEvents ?? [], fetchedEvents, sourceEvents, realtimeEvents),
+    [rawEvents, fetchedEvents, sourceEvents, realtimeEvents],
+  );
 
   const announcerRef = useRef<AnnouncerRef | null>(null);
   const engineResult = useCalendarEngine({
@@ -182,16 +169,18 @@ export function useCalendarDataPipeline({
   const locationLabel = ownerCfg.config?.['team']?.locationLabel ?? profileLabels.location;
   const assetsLabel   = ownerCfg.config?.['team']?.assetsLabel   ?? profileLabels.resource;
 
+  /** Every view this calendar can offer, with profile-aware labels. */
+  const offeredViews = useMemo(() => viewDefs.map(v => {
+    if (v.id === 'base')   return { ...v, label: locationLabel };
+    if (v.id === 'assets') return { ...v, label: `${assetsLabel}s` };
+    return v;
+  }), [viewDefs, locationLabel, assetsLabel]);
+
+  /** The views currently shown in the switcher. */
   const VIEWS = useMemo(() => {
     const enabled = new Set<string>(ownerCfg.config?.['display']?.enabledViews ?? []);
-    return ALL_VIEWS
-      .filter(v => v.alwaysOn || enabled.has(v.id))
-      .map(v => {
-        if (v.id === 'base')   return { ...v, label: locationLabel };
-        if (v.id === 'assets') return { ...v, label: `${assetsLabel}s` };
-        return v;
-      });
-  }, [ownerCfg.config?.['display']?.enabledViews, locationLabel, assetsLabel]);
+    return offeredViews.filter(v => !respectEnabledViews || v.alwaysOn || enabled.has(v.id));
+  }, [offeredViews, respectEnabledViews, ownerCfg.config?.['display']?.enabledViews]);
 
   // Tracks the calendarId for which the initial view was last resolved.
   // Using the calendarId (not a boolean) means a switch to a different
@@ -269,7 +258,7 @@ export function useCalendarDataPipeline({
     profileLabels,
     locationLabel,
     assetsLabel,
-    VIEWS,
+    VIEWS, offeredViews,
     scopedEvents,
     categories,
     eventFormCats,

@@ -1,0 +1,39 @@
+.root {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--wc-border);
+  border-radius: var(--wc-radius-sm);
+  background: var(--wc-surface-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab {
+  flex: none;
+  min-height: 26px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--wc-radius-sm);
+  color: var(--wc-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  border-color: var(--wc-accent);
+  background: var(--wc-surface);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--wc-accent);
+  outline-offset: -2px;
+}

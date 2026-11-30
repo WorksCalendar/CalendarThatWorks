@@ -12,7 +12,7 @@
  * builder (`FiltersPanel`) so non-cascade hosts keep working.
  */
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { X, SlidersHorizontal, Filter, Bookmark } from 'lucide-react';
+import { X, SlidersHorizontal, Filter, Bookmark } from './icons';
 import type { GroupLevel } from './GroupsPanel';
 import FiltersPanel from './FiltersPanel';
 import ViewsPanel from './ViewsPanel';

@@ -131,6 +131,7 @@ export function TimeSlider({
           <Slider
             value={[currentDay]}
             onValueChange={handleDayChange}
+            aria-label="Day"
             min={0}
             max={windowDays - 1}
             step={1}
@@ -146,6 +147,7 @@ export function TimeSlider({
           <Slider
             value={[selectedDate.getUTCHours()]}
             onValueChange={handleHourChange}
+            aria-label="Hour"
             min={0}
             max={HOURS_PER_DAY - 1}
             step={1}

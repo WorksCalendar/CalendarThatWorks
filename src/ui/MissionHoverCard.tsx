@@ -8,7 +8,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Plane, AlertCircle, CheckCircle, Circle } from 'lucide-react';
+import { X, Plane, AlertCircle, CheckCircle, Circle } from './icons';
 import type { MissionAssignments, AssignedResource, MissionRequirements } from '../types/mission';
 import styles from './MissionHoverCard.module.css';
 

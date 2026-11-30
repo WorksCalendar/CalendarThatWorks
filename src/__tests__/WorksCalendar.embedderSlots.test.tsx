@@ -21,7 +21,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 
@@ -30,6 +30,27 @@ import { RightPanelSection } from '../ui/RightPanel';
 import type { LeftRailAction } from '../ui/LeftRail';
 
 describe('WorksCalendar embedder slots', () => {
+  it('keeps quick actions wired when an embedder moves them into the toolbar', async () => {
+    render(
+      <WorksCalendar
+        calendarId="test-layout-toolbar"
+        events={[]}
+        layoutSlots={{
+          placePrimaryActionsInToolbar: true,
+          toolbar: ({ dateNavigation, primaryActions, viewSwitcher }) => (
+            <div>{dateNavigation}{primaryActions}{viewSwitcher}</div>
+          ),
+        }}
+      />,
+    );
+
+    const navigation = screen.getByRole('toolbar', { name: 'Calendar navigation' });
+    const addButton = within(navigation).getByRole('button', { name: 'Add new event' });
+    expect(screen.getAllByRole('button', { name: 'Add new event' })).toHaveLength(1);
+    fireEvent.click(addButton);
+    expect(await screen.findByRole('dialog', undefined, { timeout: 10_000 })).toBeInTheDocument();
+  });
+
   it('renders leftRailExtras alongside the built-in saved-views / focus actions', () => {
     const onExportClick = vi.fn();
     const extras: LeftRailAction[] = [

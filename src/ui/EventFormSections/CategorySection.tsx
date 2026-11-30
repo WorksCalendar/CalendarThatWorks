@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../icons';
 import styles from '../EventForm.module.css';
 
 /**

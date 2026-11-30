@@ -7,7 +7,101 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Targeting 3.0.0 — fewer dependencies, a narrower root API, and React 19
+support that actually works.
+
+### Breaking
+
+- **Domain APIs moved to entry points.** The root export is now the calendar
+  and general-purpose helpers. Update imports as follows (names unchanged):
+  - `works-calendar/adapters` — `RestAdapter`, `SupabaseAdapter`,
+    `ICSAdapter`, `WebSocketAdapter`, `FirebaseAdapter`, `PocketBaseAdapter`,
+    `CalendarAdapter` types, `SyncManager`, `SyncQueue` and the conflict
+    resolvers.
+  - `works-calendar/workflow` — approvals (`transitionApproval`, …), the
+    workflow DSL (`advanceWorkflow`, `validateWorkflow`, `WORKFLOW_TEMPLATES`,
+    …), notification channels, `useWorkflowTicker`, `EventBus`,
+    `verifyAuditChain` / `appendAuditEntry`.
+  - `works-calendar/resources` — resource pools (store, query DSL, location
+    adapters, `PoolBuilder` and friends), requirements
+    (`evaluateRequirements`, `gateEventRequirements`), booking holds,
+    maintenance (`computeDueStatus`, badges, `MaintenanceSection`, log
+    export) and invoicing exports.
+  - `works-calendar/dispatch` — `MissionHoverCard`, travel profiles and
+    `estimateTravelMinutes`, `evaluateTravelFeasibility`,
+    `evaluateGeoConflicts`.
+  - `works-calendar/setup` — `ConfigWizard`, `PROFILE_PRESETS`,
+    `applyProfilePreset`, sample data, `DEFAULT_CATEGORIES`.
+- **`supabaseUrl` / `supabaseKey` props replaced by `supabaseClient`.** Pass
+  `createClient(url, key)` yourself; the library no longer imports
+  `@supabase/supabase-js`.
+- **Fewer peer dependencies.** `lucide-react`, `date-fns` and
+  `@supabase/supabase-js` are no longer peers; only `react`, `react-dom` and
+  the optional `exceljs` remain.
+
+### Fixed
+
+- `enableApprovalFlowsTab={false}` had no effect; the prop never reached the
+  settings panel.
+- Omitting the `events` prop (e.g. loading only through `fetchEvents`) used a
+  fresh `[]` default on every render, defeating memoization downstream; in the
+  test DOM the calendar never settled. Omitted array/object props now share
+  constant defaults.
+- **React 19.** The build bundled React 18's `react/jsx-runtime`, so the
+  calendar crashed under React 19 (`Cannot read properties of undefined
+  (reading 'ReactCurrentOwner')`). All dependencies are now external.
+- **Tree-shaking.** The library shipped as one large module, so importing
+  any single helper pulled in the whole calendar (~224 KB gzip). It now
+  ships one module per source file; e.g. importing only `parseICS` costs
+  ~2 KB.
+- **Host page styles.** Opening the Dispatch or Planner view injected
+  Tailwind's global reset and `:root` variables (`--primary`, …) into the
+  host page. Their styles are now scoped to those views.
+- Resolving labels for a config whose `profile` was a built-in object key
+  (e.g. `"toString"`) threw a TypeError.
+
+### Removed
+
+- Unused internal `useCalendar` hook (superseded by `useHeadlessCalendar`).
+- Unused `ProfileBar`, `ViewsDropdown`, `CustomizeQuickViewsPanel`,
+  `ClearFiltersButton` and `viewIcons` (~1,500 lines nothing rendered).
+- Dependencies `@radix-ui/react-slider`, `class-variance-authority`, `clsx`,
+  `fuse.js` and `tailwind-merge`, and the Tailwind/PostCSS toolchain.
+
 ### Added
+
+- **`Calendar` and view plugins.** `Calendar` renders exactly the views passed
+  in its new `views` prop (default: Month, Week, Day, Agenda, Schedule), so
+  apps that don't use the operations views no longer ship them (~33 KB gzip
+  less than `WorksCalendar`). A view is `{ id, label, render(ctx), range? }`;
+  custom views receive a `ViewContext` with the filtered events, the focus
+  date, selection/click handlers and labels. Built-in views are exported as
+  `monthView`, `weekView`, `dayView`, `agendaView`, `scheduleView` (root),
+  `assetsView` / `baseView` (`/resources`), `dispatchView` / `plannerView`
+  (`/dispatch`) and `requestsView` (`/workflow`). `WorksCalendar` is unchanged
+  and also accepts `views`.
+- The settings panel's Display tab lists the calendar's actual views (custom
+  ones included) in the default-view picker. Its visibility toggles now cover
+  every optional view, including Requests, and are hidden under `Calendar`,
+  where the host chooses the views. Swipe navigation is a per-view
+  `swipeNavigation` flag instead of a hard-coded list.
+- `Calendar` also leaves out the guided setup landing (`showSetupLanding`) and
+  the approval-flow builder settings tab; `WorksCalendar` keeps both. With
+  the domain views, `Calendar` now totals ~160 KB gzip vs ~222 KB.
+- **`useHeadlessCalendar`** — calendar data and navigation without UI:
+  merged static + fetched events, recurrence expansion (same engine as
+  `Calendar`), filters, the visible range and a month grid (`weeks`,
+  `eventsOn(day)`). ~20 KB gzip, mostly the engine.
+- `createNextHandler` (server-side REST endpoint for `RestAdapter`) and
+  `useSyncedCalendar` are exported from `works-calendar/adapters`. Both were
+  documented but not reachable from the package.
+- `LocationData` / `LocationProvider` types are exported from the root.
+
+- Added classic, compact, and operations layout presets and composable toolbar,
+  quick-action, context panel, and event-content slots.
+- Narrow embeds keep context available in a drawer and show a selected-day
+  agenda in Month. Dispatch and Planner share calendar navigation and access
+  to saved views.
 
 - **Loosened mandatory chrome — toolbar, view tabs, left rail, and right
   panel are now optional.** Each region can be hidden via a new `show*` prop

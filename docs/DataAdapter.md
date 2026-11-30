@@ -54,7 +54,7 @@ immediately — not a save-time failure.
 ### Registry
 
 ```ts
-import { createHoldRegistry } from 'works-calendar';
+import { createHoldRegistry } from 'works-calendar/resources';
 
 const holds = createHoldRegistry(); // default 5-min TTL, auto-generated ids
 ```
@@ -74,7 +74,7 @@ resource or window changes:
 
 ```tsx
 import { useMemo } from 'react';
-import { createHoldRegistry, useBookingHold } from 'works-calendar';
+import { createHoldRegistry, useBookingHold } from 'works-calendar/resources';
 
 const holds = useMemo(() => createHoldRegistry(), []);
 
@@ -174,7 +174,8 @@ one emit per `applyMutation` per change.
 ### Wiring an adapter
 
 ```ts
-import { CalendarEngine, EventBus } from 'works-calendar';
+import { CalendarEngine } from 'works-calendar';
+import { EventBus } from 'works-calendar/workflow';
 
 const bus = new EventBus({
   onError: (err, channel) => logger.warn({ err, channel }, 'bus handler failed'),

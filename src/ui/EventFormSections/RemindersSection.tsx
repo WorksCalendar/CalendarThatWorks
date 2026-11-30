@@ -1,4 +1,4 @@
-import { Bell, X } from 'lucide-react';
+import { Bell, X } from '../icons';
 import type { ReminderDef } from '../../types/events';
 import styles from './RemindersSection.module.css';
 
