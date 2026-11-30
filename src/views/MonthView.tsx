@@ -1,5 +1,5 @@
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
+import { useId, useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import {
   startOfMonth, endOfMonth, startOfWeek, endOfWeek,
   eachDayOfInterval, isSameMonth, isSameDay, isToday,
@@ -37,17 +37,18 @@ type MonthViewProps = {
   config?: OwnerConfig | undefined;
   weekStartDay?: Day;
   pillHoverTitle?: boolean;
+  canAddOnDay?: boolean;
 } & Record<string, unknown>;
 
 export default function MonthView({
   currentDate, events, onEventClick, onEventMove, onDateSelect,
-  config, weekStartDay = 0, pillHoverTitle = false,
+  config, weekStartDay = 0, pillHoverTitle = false, canAddOnDay = Boolean(onDateSelect),
 }: MonthViewProps) {
   const [popoverState, setPopoverState] = useState<{ day: Date; anchorRect: DOMRect } | null>(null);
   const [hoveredWeekIdx, setHoveredWeekIdx] = useState<number | null>(null);
-  const [viewportWidth, setViewportWidth] = useState(
-    () => (typeof window === 'undefined' ? 1024 : window.innerWidth),
-  );
+  const [paneWidth, setPaneWidth] = useState(1024);
+  const showDayAgenda = paneWidth <= 768;
+  const agendaId = useId();
   // Hover projection panel state (positioned above hovered month-view pills).
   const [titleHover, setTitleHover] = useState<{
     title: string;
@@ -69,13 +70,24 @@ export default function MonthView({
     setFocusedDay(startOfDay(currentDate));
   }, [currentDate]);
 
-  // Keep month-row spacing in sync with responsive CSS breakpoints.
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const onResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => {
+      if (grid.clientWidth > 0) setPaneWidth(grid.clientWidth);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
   }, []);
+
+  const addOnDay = useCallback((day: Date) => {
+    const start = new Date(day); start.setHours(9, 0, 0, 0);
+    const end = new Date(day); end.setHours(10, 0, 0, 0);
+    onDateSelect?.(start, end);
+  }, [onDateSelect]);
 
   useEffect(() => {
     if (!popoverState) return undefined;
@@ -129,11 +141,7 @@ export default function MonthView({
       case 'Enter':
       case ' ':
         e.preventDefault();
-        if (onDateSelect) {
-          const s = new Date(day); s.setHours(9, 0, 0, 0);
-          const en = new Date(day); en.setHours(10, 0, 0, 0);
-          onDateSelect(s, en);
-        }
+        if (!showDayAgenda) addOnDay(day);
         return;
       default: return;
     }
@@ -142,7 +150,7 @@ export default function MonthView({
       lastKeyNav.current = true;
       setFocusedDay(startOfDay(next));
     }
-  }, [weekStartDay, onDateSelect]);
+  }, [weekStartDay, showDayAgenda, addOnDay]);
 
   // ── Drag state ───────────────────────────────────────────────────────────
   const dragRef    = useRef<{ ev: NormalizedEvent; moved: boolean; targetDay: Date | null } | null>(null); // { ev, moved, targetDay }
@@ -300,14 +308,14 @@ export default function MonthView({
   const showWeekNumbers = !!config?.display?.['showWeekNumbers'];
   const enlargeMonthRowOnHover = !!config?.display?.['enlargeMonthRowOnHover'];
   const layoutMetrics = useMemo(() => {
-    if (viewportWidth <= 480) {
+    if (paneWidth <= 480) {
       return { dayNumTrackH: 24, weekRowMinH: 80, weekRowHoverMinH: 120 };
     }
-    if (viewportWidth <= 768) {
+    if (paneWidth <= 768) {
       return { dayNumTrackH: 28, weekRowMinH: 72, weekRowHoverMinH: 108 };
     }
     return { dayNumTrackH: 32, weekRowMinH: 120, weekRowHoverMinH: 150 };
-  }, [viewportWidth]);
+  }, [paneWidth]);
 
   function buildHoverProjection(ev: NormalizedEvent, color: string, rect: DOMRect) {
     const dates = ev.allDay
@@ -368,7 +376,7 @@ export default function MonthView({
   }, [popoverState]);
 
   // ── Renderers ─────────────────────────────────────────────────────────────
-  function renderPill(ev: NormalizedEvent, extra: { onAfterClick?: () => void } = {}, weekIdx: number | null = null) {
+  function renderPill(ev: NormalizedEvent, extra: { onAfterClick?: () => void; showTime?: boolean } = {}, weekIdx: number | null = null) {
     // Pills inside a day cell (weekIdx set) are drag-to-reschedule handles;
     // pills in the overflow popover are not.
     const dragProps = weekIdx != null
@@ -399,6 +407,9 @@ export default function MonthView({
       if (pillHoverTitle) setTitleHover(null);
     }
 
+    const timeLabel = ev.allDay
+      ? 'all day'
+      : `${format(ev.start, 'h:mm a')}`;
     if (ctx?.renderEvent) {
       const custom = ctx.renderEvent(ev, { view: 'month', isCompact: true, onClick, color });
       if (custom != null) {
@@ -416,15 +427,13 @@ export default function MonthView({
             onMouseEnter={handlePillMouseEnter}
             onMouseLeave={handlePillMouseLeave}
           >
+            {extra.showTime && <span className={styles['agendaTime']}>{timeLabel}</span>}
             {custom}
           </div>
         );
       }
     }
 
-    const timeLabel = ev.allDay
-      ? 'all day'
-      : `${format(ev.start, 'h:mm a')}`;
     const ariaLabel = `${ev.title}, ${timeLabel}${ev.category ? `, ${ev.category}` : ''}`;
 
     return (
@@ -453,7 +462,8 @@ export default function MonthView({
       >
         <ApprovalDot event={ev} />
         <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
-        {ev.title}
+        {extra.showTime && <span className={styles['agendaTime']}>{timeLabel}</span>}
+        {ctx?.renderEventContent?.(ev, { view: 'month', isCompact: true, color }) ?? ev.title}
       </button>
     );
   }
@@ -473,10 +483,13 @@ export default function MonthView({
     );
   }
 
+  const agendaEvents = showDayAgenda ? getPopoverEvents(focusedDay) : EMPTY_EVENTS;
+
   return (
     <>
     <div
       className={styles['month']}
+      data-month-size={paneWidth <= 480 ? 'small' : showDayAgenda ? 'medium' : undefined}
       onPointerUp={commitDrag}
       onPointerLeave={cancelDrag}
       role="grid"
@@ -557,10 +570,7 @@ export default function MonthView({
                         ].filter(Boolean).join(' ')}
                         onClick={() => {
                           setFocusedDay(startOfDay(day));
-                          if (!onDateSelect) return;
-                          const s = new Date(day); s.setHours(9, 0, 0, 0);
-                          const e = new Date(day); e.setHours(10, 0, 0, 0);
-                          onDateSelect(s, e);
+                          if (!showDayAgenda) addOnDay(day);
                         }}
                         onKeyDown={e => handleCellKeyDown(e, day)}
                         onPointerEnter={() => handleCellPointerEnter(day)}
@@ -572,10 +582,14 @@ export default function MonthView({
                               className={styles['moreLink']}
                               data-month-more-trigger="true"
                               aria-label={`${overflowCount} more event${overflowCount === 1 ? '' : 's'} on ${format(day, 'MMMM d')}`}
-                              aria-expanded={!!isPopoverOpen}
-                              aria-controls={popoverId}
+                              aria-expanded={showDayAgenda ? undefined : !!isPopoverOpen}
+                              aria-controls={showDayAgenda ? agendaId : popoverId}
                               onClick={e => {
                                 e.stopPropagation();
+                                if (showDayAgenda) {
+                                  setFocusedDay(startOfDay(day));
+                                  return;
+                                }
                                 const anchorRect = e.currentTarget.getBoundingClientRect();
                                 setPopoverState(isPopoverOpen ? null : { day, anchorRect });
                               }}
@@ -649,7 +663,7 @@ export default function MonthView({
                             {!continuesBefore && (
                               <>
                                 <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
-                                {ev.title}
+                                {ctx?.renderEventContent?.(ev, { view: 'month', isCompact: true, color }) ?? ev.title}
                               </>
                             )}
                           </button>
@@ -664,7 +678,7 @@ export default function MonthView({
       </div>
     </div>
 
-    {popoverState && popoverStyle && (
+    {!showDayAgenda && popoverState && popoverStyle && (
       <div
         id={`wc-popover-${format(popoverState.day, 'yyyy-MM-dd')}`}
         className={styles['popover']}
@@ -682,23 +696,16 @@ export default function MonthView({
       </div>
     )}
 
-    {/* ── Pill hover projection overlay ── */}
-    {popoverState && popoverStyle && (
-      <div
-        id={`wc-popover-${format(popoverState.day, 'yyyy-MM-dd')}`}
-        className={styles['popover']}
-        data-month-popover="true"
-        style={popoverStyle}
-        onClick={e => e.stopPropagation()}
-      >
-        <div className={styles['popoverHead']}>
-          <span>{format(popoverState.day, 'MMMM d')}</span>
-          <button onClick={() => setPopoverState(null)} aria-label="Close expanded day events">×</button>
+    {showDayAgenda && (
+      <section id={agendaId} className={styles['dayAgenda']} aria-label={`Events on ${format(focusedDay, 'MMMM d')}`}>
+        <div className={styles['dayAgendaHeader']}>
+          <h3>{format(focusedDay, 'EEEE, MMMM d')}</h3>
+          {canAddOnDay && <button type="button" onClick={() => addOnDay(focusedDay)}>New event</button>}
         </div>
-        {getPopoverEvents(popoverState.day).map(ev =>
-          renderPill(ev, { onAfterClick: () => setPopoverState(null) }),
-        )}
-      </div>
+        {agendaEvents.length === 0
+          ? <p>No events</p>
+          : agendaEvents.map(ev => renderPill(ev, { showTime: true }))}
+      </section>
     )}
 
     {pillHoverTitle && titleHover && (

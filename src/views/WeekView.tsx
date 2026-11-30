@@ -258,7 +258,7 @@ export default function WeekView({
             <ApprovalDot event={ev as never} />
             <EventStatusBadge lifecycle={(ev as { lifecycle?: unknown }).lifecycle as never} variant="compact" />
             {!ev.allDay && <span className={styles['pillTime']}>{format(ev.start, 'h:mm a')}</span>}
-            <span className={styles['pillTitle']}>{ev.title}</span>
+            <span className={styles['pillTitle']}>{ctx?.renderEventContent?.(ev, { view: 'week', isCompact: false, color }) ?? ev.title}</span>
             {ev.resource && <span className={styles['pillResource']}>{ev.resource}</span>}
           </>
         )}
@@ -408,7 +408,7 @@ export default function WeekView({
                       {!continuesBefore && (
                         <>
                           <EventStatusBadge lifecycle={(ev as { lifecycle?: unknown }).lifecycle as never} variant="compact" />
-                          {ev.title}
+                          {ctx?.renderEventContent?.(ev, { view: 'week', isCompact: true, color }) ?? ev.title}
                         </>
                       )}
                     </button>

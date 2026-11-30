@@ -69,6 +69,24 @@ describe('MonthView — single-day event pills', () => {
     expect(onEventClick).toHaveBeenCalledWith(events[0]);
   });
 
+  it('preserves event activation and status indicators with custom title content', () => {
+    const onEventClick = vi.fn();
+    const event = { id: 'e1', title: 'Team Standup', start: currentDate, end: currentDate, lifecycle: 'approved' as const };
+    const renderEventContent = vi.fn(() => <span>Custom title</span>);
+    render(
+      <CalendarContext.Provider value={{ renderEventContent, conflictingEventIds: new Set([event.id]) }}>
+        <MonthView currentDate={currentDate} events={[event]} onEventClick={onEventClick} />
+      </CalendarContext.Provider>,
+    );
+
+    const pill = screen.getByRole('button', { name: /Team Standup,.*lifecycle approved/i });
+    expect(pill).toHaveTextContent('Custom title');
+    expect(pill).toHaveAttribute('data-wc-conflicting', 'true');
+    expect(renderEventContent).toHaveBeenCalledWith(event, expect.objectContaining({ view: 'month', isCompact: true }));
+    fireEvent.click(pill);
+    expect(onEventClick).toHaveBeenCalledWith(event);
+  });
+
   it('renders pills for multiple events on the same day', () => {
     const events = [
       { id: 'e1', title: 'Morning Sync', start: d(2026, 4, 15), end: d(2026, 4, 15) },

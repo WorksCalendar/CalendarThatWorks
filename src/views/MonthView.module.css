@@ -3,7 +3,8 @@
   --month-pill-gap: 3px;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   user-select: none;
 }
 
@@ -306,29 +307,23 @@
 
 /* ─── Responsive ─────────────────────────────────────────────── */
 
-@media (max-width: 768px) {
-  .weekRow { min-height: 72px; }
-  .weekRowHovered { min-height: 108px; }
-  .cell { padding: 2px; }
-  .dayNum { width: 22px; height: 22px; font-size: 11px; }
-  .eventPill { font-size: 10px; padding: 1px 4px; }
-  .moreLink  { font-size: 10px; }
-  .dayName   { font-size: 10px; }
-  .spanBar   { font-size: 10px; padding: 0 4px; }
-}
+[data-month-size] .weekRow { min-height: 72px; }
+[data-month-size] .weekRowHovered { min-height: 108px; }
+[data-month-size] .cell { padding: 2px; }
+[data-month-size] .dayNum { width: 22px; height: 22px; font-size: 11px; }
+[data-month-size] .eventPill { font-size: 10px; padding: 1px 4px; }
+[data-month-size] .moreLink  { font-size: 10px; }
+[data-month-size] .dayName   { font-size: 10px; }
+[data-month-size] .spanBar   { font-size: 10px; padding: 0 4px; }
 
-@media (max-width: 480px) {
-  .weekRow { min-height: 80px; }
-  .weekRowHovered { min-height: 120px; }
-  .cell { padding: 2px 1px; }
-  .dayName { font-size: 9px; letter-spacing: 0; }
-  .dayNum  { width: 18px; height: 18px; font-size: 10px; }
-
-  .eventPill { font-size: 10px; padding: 1px 4px; }
-  .moreLink  { font-size: 9px; }
-  .spanBar   { font-size: 10px; padding: 0 3px; }
-  .popover   { width: min(260px, calc(100vw - 16px)) !important; }
-}
+[data-month-size="small"] .weekRow { min-height: 80px; }
+[data-month-size="small"] .weekRowHovered { min-height: 120px; }
+[data-month-size="small"] .cell { padding: 2px 1px; }
+[data-month-size="small"] .dayName { font-size: 9px; letter-spacing: 0; }
+[data-month-size="small"] .dayNum  { width: 18px; height: 18px; font-size: 10px; }
+[data-month-size="small"] .eventPill { font-size: 10px; padding: 1px 4px; }
+[data-month-size="small"] .moreLink  { font-size: 9px; }
+[data-month-size="small"] .spanBar   { font-size: 10px; padding: 0 3px; }
 
 /* Touch devices: bump small hit targets. Event pills stay visually dense
  * because month-cell real estate is scarce, but we expand the "more" link
@@ -348,3 +343,53 @@
   }
 }
 
+
+.cell[aria-selected="true"] .dayNum {
+  outline: 1px solid var(--wc-accent);
+  outline-offset: -1px;
+}
+
+.dayAgenda {
+  flex: 0 1 auto;
+  max-height: 35%;
+  overflow: auto;
+  padding: 8px 12px;
+  border-top: 1px solid var(--wc-border);
+  background: var(--wc-surface);
+}
+
+.dayAgendaHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dayAgendaHeader h3,
+.dayAgenda p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.dayAgendaHeader button {
+  color: var(--wc-text);
+  background: var(--wc-surface-2);
+  border: 1px solid var(--wc-border);
+  border-radius: var(--wc-radius-sm);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.dayAgenda .eventPill {
+  width: 100%;
+  min-height: 28px;
+  margin-bottom: 3px;
+}
+
+.agendaTime {
+  flex-shrink: 0;
+  min-width: 58px;
+  font-variant-numeric: tabular-nums;
+}

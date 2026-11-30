@@ -409,7 +409,7 @@ export default function BaseGanttView({
           onClick={() => onEventClick?.(ev)}
           title={`${ev.title ?? ''}  ·  ${format(ev.start, 'PPp')} – ${format(ev.end, 'PPp')}`}
         >
-          <span className={styles['barLabel']}>{ev.title ?? 'Event'}</span>
+          <span className={styles['barLabel']}>{ctx.renderEventContent?.(ev, { view: 'base', isCompact: true, color: bg }) ?? ev.title}</span>
         </button>
       );
     });

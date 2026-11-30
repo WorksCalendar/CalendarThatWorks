@@ -1362,7 +1362,7 @@ export default function AssetsView({
                           {prefix && (
                             <span className={styles['stagePrefix']} aria-hidden="true">{prefix}</span>
                           )}
-                          <span className={styles['evTitle']}>{ev.title}</span>
+                          <span className={styles['evTitle']}>{ctx?.renderEventContent?.(ev, { view: 'assets', isCompact: true, color: evColor }) ?? ev.title}</span>
                           {(ev._dayEnd - ev._dayStart + 1) * dayColW >= 60 && ev.category && (
                             <span className={styles['evCat']} aria-hidden="true">{ev.category}</span>
                           )}

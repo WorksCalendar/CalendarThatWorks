@@ -27,13 +27,7 @@ export type ViewDef = {
   alwaysOn: boolean;
   hint?: string;
   group: ViewGroup;
-  /**
-   * When true, the host calendar suppresses its own header, side rails, and
-   * sub-toolbar for this view — the view paints the full pane and is
-   * responsible for rendering its own view-switcher (passed in via the
-   * shared view props as `renderViewSwitcher`). Used for immersive views
-   * like the dispatch board where every pixel of host chrome is wasted.
-   */
+  /** The view supplies its own pane controls. The shell can still render shared navigation. */
   ownsChrome?: boolean;
 };
 

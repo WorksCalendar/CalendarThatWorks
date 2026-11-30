@@ -71,6 +71,8 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
 
     // ── Layout density (responsive override) ──
     density,
+    layoutPreset = 'classic',
+    layoutSlots,
 
     // ── Notes ──
     notes       = {},
@@ -122,6 +124,7 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
 
     // ── Custom rendering ──
     renderEvent,
+    renderEventContent,
     renderHoverCard,
     renderToolbar,
     leftRailExtras,
@@ -325,10 +328,11 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
 
   const ctxValue = useMemo((): CalendarContextValue => ({
     renderEvent: renderEvent as CalendarContextValue['renderEvent'],
+    renderEventContent,
     renderHoverCard: renderHoverCard as CalendarContextValue['renderHoverCard'],
     colorRules, businessHours, emptyState, permissions: perms, editMode, conflictingEventIds,
     ...(timezone !== undefined ? { displayTimezone: timezone } : {}),
-  }), [renderEvent, renderHoverCard, colorRules, businessHours, emptyState, perms, editMode, conflictingEventIds, timezone]);
+  }), [renderEvent, renderEventContent, renderHoverCard, colorRules, businessHours, emptyState, perms, editMode, conflictingEventIds, timezone]);
 
   const swipeAreaRef = useRef<HTMLDivElement | null>(null);
   useTouchSwipe({
@@ -385,9 +389,6 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
             <SavedFlash visible={importFlash.flash} label={importMsg} />
           </div>
           {(() => {
-          // Views can opt into owning their full pane (no host header,
-          // rails, sub-toolbar) — the view paints everything and gets a
-          // ViewSwitcher node to slot into its own header.
           const currentViewDef = VIEWS.find((v) => v.id === cal.view);
           const viewOwnsChrome = currentViewDef?.ownsChrome === true;
           // Chrome visibility: explicit show* prop wins, else the persisted
@@ -399,12 +400,13 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
           const chromeRightPanel   = resolveChrome(showRightPanel, 'rightPanel');
           const chromeToolbar      = resolveChrome(showToolbar, 'toolbar');
           const chromeViewSwitcher = resolveChrome(showViewSwitcher, 'viewSwitcher');
-          const viewSwitcherForView = viewOwnsChrome && chromeViewSwitcher ? (
+          const showSharedNavigation = chromeToolbar && (!viewOwnsChrome || !renderToolbar);
+          const viewSwitcherForView = viewOwnsChrome && !showSharedNavigation && chromeViewSwitcher ? (
             <ViewSwitcher views={VIEWS} currentView={cal.view} onViewChange={(id) => cal.setView(id as typeof cal.view)} />
           ) : null;
-          return (
-          <AppShell
-            {...(viewOwnsChrome || !chromeLeftRail ? {} : { leftRail: <CalendarLeftRail
+          const showWorkspaceRails = !viewOwnsChrome || layoutPreset === 'operations';
+          const primaryActions = showWorkspaceRails && chromeLeftRail ? (
+            <CalendarLeftRail
               ownerCfg={ownerCfg}
               leftRailExtras={leftRailExtras}
               setSidebarInitialTab={setSidebarInitialTab}
@@ -425,10 +427,28 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
               onOpenImport={() => setImportOpen(true)}
               editMode={editMode}
               onToggleEditMode={() => { setEditMode((v) => !v); setInlineEditTarget(null); }}
-            /> })}
-            {...(viewOwnsChrome || !chromeRightPanel || !hasRightPanelContent(configuredEmployees, rightPanelExtras) ? {} : { rightPanel: <CalendarRightPanel configuredEmployees={configuredEmployees} onShiftIds={onShiftIds} rightPanelExtras={rightPanelExtras} /> })}
-            header={viewOwnsChrome || !chromeToolbar ? <></> :
+            />
+          ) : null;
+          const sidePanel = showWorkspaceRails && chromeRightPanel && hasRightPanelContent(configuredEmployees, rightPanelExtras) ? (
+            <CalendarRightPanel configuredEmployees={configuredEmployees} onShiftIds={onShiftIds} rightPanelExtras={rightPanelExtras} />
+          ) : null;
+          const quickActions = showWorkspaceRails && chromeLeftRail && layoutSlots?.primaryActions
+            ? layoutSlots.primaryActions(primaryActions, api)
+            : primaryActions;
+          const actionsInToolbar = showSharedNavigation && !renderToolbar
+            && layoutSlots?.toolbar && layoutSlots.placePrimaryActionsInToolbar;
+          return (
+          <AppShell
+            preset={layoutPreset}
+            forceCompact={density === 'compact'}
+            leftRail={actionsInToolbar ? null : quickActions}
+            rightPanel={showWorkspaceRails && chromeRightPanel && layoutSlots?.sidePanel
+              ? layoutSlots.sidePanel(sidePanel, api) : sidePanel}
+            header={!showSharedNavigation ? null :
               <CalendarToolbar cal={cal} ownerCfg={ownerCfg} api={api}
+                operationsView={viewOwnsChrome}
+                toolbarSlot={layoutSlots?.toolbar}
+                primaryActions={actionsInToolbar ? quickActions : null}
                 showViewSwitcher={chromeViewSwitcher}
                 renderToolbar={renderToolbar} renderSavedViewsBar={renderSavedViewsBar} renderFilterBar={renderFilterBar}
                 focusChips={focusChips} logoSrc={logoSrc} logoAlt={logoAlt}

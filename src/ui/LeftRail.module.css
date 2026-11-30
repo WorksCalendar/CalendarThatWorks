@@ -55,3 +55,24 @@
   background: var(--wc-surface-2);
   border-left-color: var(--wc-accent);
 }
+
+@container worksCalendar (max-width: 900px) {
+  .root { width: auto; height: auto; flex: 1; flex-direction: row; overflow-x: auto; padding: 0; }
+  .btn { flex: 0 0 40px; margin: 0; }
+}
+
+:global([data-wc-compact]) .root,
+:global([data-wc-actions-in-toolbar]) .root {
+  width: auto;
+  height: auto;
+  flex: 1;
+  flex-direction: row;
+  overflow-x: auto;
+  padding: 0;
+}
+
+:global([data-wc-compact]) .btn,
+:global([data-wc-actions-in-toolbar]) .btn {
+  flex: 0 0 40px;
+  margin: 0;
+}

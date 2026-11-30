@@ -336,3 +336,48 @@ Stadia, Protomaps, self-hosted, …).
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Layout presets and slots
+
+The default `classic` preset uses the header and side rails. Use
+`layoutPreset="compact"` to put quick actions above the calendar and context
+in a drawer at any width. Use `layoutPreset="operations"` to keep quick actions
+and context available in Dispatch and Planner as well. The context panel
+becomes a drawer when the embed is 900px wide or less. A narrow Month pane
+shows an agenda for the selected day.
+
+Use `layoutSlots.toolbar` to arrange the built-in controls. The visibility
+options still apply, and `renderToolbar` takes precedence where it is used.
+Set `placePrimaryActionsInToolbar` to move the quick-action rail into your
+toolbar slot. Use `primaryActions` and `sidePanel` to wrap or replace those
+regions. Existing `leftRailExtras` and `rightPanelExtras` are included in the
+default content passed to the slot.
+
+```tsx
+<WorksCalendar
+  layoutPreset="compact"
+  layoutSlots={{
+    toolbar: ({ dateNavigation, viewSwitcher, filters, actions }) => (
+      <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+        {dateNavigation}
+        {viewSwitcher}
+        <div>{filters}{actions}</div>
+      </div>
+    ),
+  }}
+  renderEventContent={(event, { view }) =>
+    view === 'schedule' && typeof event.meta?.route === 'string'
+      ? <span>{event.title} · {event.meta.route}</span>
+      : null
+  }
+/>
+```
+
+`renderEventContent` changes the title content in the built-in event
+controls. Use non-interactive markup so the calendar can continue to handle
+activation, focus, dragging, and status indicators. Return `null` for the
+built-in title. A legacy `renderEvent` override still takes precedence on
+surfaces where it supplies content.
+
+With `npm run dev`, compare the same fleet data at
+`/?layout=compact&width=600` and `/?layout=operations`.

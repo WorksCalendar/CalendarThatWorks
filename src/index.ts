@@ -62,6 +62,12 @@ export type {
   WorksCalendarConfig,
 } from './types/ui';
 
+export type {
+  CalendarEventContentOptions,
+  CalendarLayoutPreset,
+  CalendarLayoutSlots,
+  CalendarToolbarSlots,
+} from './WorksCalendar.types';
 export { WorksCalendar }                  from './WorksCalendar.tsx';
 export { default as ScheduleView }        from './views/ScheduleView';
 

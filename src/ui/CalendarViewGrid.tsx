@@ -162,7 +162,7 @@ export default function CalendarViewGrid({
   // Suppress these calls to unused props (sub-toolbar + filter-strip were
   // removed in favor of single-band header + left-rail actions, but the
   // prop interface stays stable for the embedder API).
-  void hasAddButton; void hasScheduleTemplates; void hasImport;
+  void hasScheduleTemplates; void hasImport;
   void profileLabels; void visibleScheduleTemplates; void onScheduleTemplateAnalytics;
   void sidebarOpen; void setSidebarOpen; void sidebarGroupLevels;
   void setFormEvent; void setScheduleOpen; void setImportOpen;
@@ -191,7 +191,7 @@ export default function CalendarViewGrid({
           ) : (
             <Suspense fallback={null}>
               {/* Cast: SharedViewProps uses NormalizedEvent callbacks; the time-grid views use their own internal event aliases */}
-              {cal.view === 'month'    && <MonthView    {...(sharedViewProps as unknown as ComponentProps<typeof MonthView>)} />}
+              {cal.view === 'month'    && <MonthView {...(sharedViewProps as unknown as ComponentProps<typeof MonthView>)} canAddOnDay={!!hasAddButton} />}
               {cal.view === 'week'     && <WeekView     {...(sharedViewProps as unknown as ComponentProps<typeof WeekView>)} />}
               {cal.view === 'day'      && <DayView      {...(sharedViewProps as unknown as ComponentProps<typeof DayView>)} />}
               {cal.view === 'agenda'   && <AgendaView {...({

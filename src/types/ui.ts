@@ -3,7 +3,7 @@ import type { NormalizedEvent } from './events';
 import type { EventStatus, EventLifecycleState } from './events';
 import type { EventVisualPriority } from './view';
 import type { FilterField } from '../filters/filterSchema';
-import type { WorksCalendarConfig } from '../WorksCalendar.types';
+import type { WorksCalendarConfig, WorksCalendarProps } from '../WorksCalendar.types';
 import type { EmployeeId, EmployeeRecord } from '../WorksCalendar.types';
 
 export type { WorksCalendarConfig };
@@ -34,6 +34,7 @@ export type RenderEventOptions = {
 };
 
 export type CalendarContextValue = {
+  renderEventContent?: WorksCalendarProps['renderEventContent'];
   renderEvent?: ((event: NormalizedEvent, opts: RenderEventOptions) => ReactNode) | undefined;
   renderHoverCard?: ((event: NormalizedEvent) => ReactNode) | undefined;
   colorRules?: ReadonlyArray<ColorRule | Record<string, unknown>> | undefined;

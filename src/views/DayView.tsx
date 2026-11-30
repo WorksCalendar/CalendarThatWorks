@@ -231,7 +231,7 @@ export default function DayView({
         <span className={styles['evTitle']}>
           <ApprovalDot event={ev} />
           <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
-          {ev.title}
+          {ctx?.renderEventContent?.(ev, { view: 'day', isCompact: false, color }) ?? ev.title}
         </span>
         <span className={styles['evTime']}>{format(ev.start, 'h:mm a')} – {format(ev.end, 'h:mm a')}</span>
         {ev.resource && numCols === 1 && <span className={styles['evMeta']}>{ev.resource}</span>}
@@ -298,7 +298,7 @@ export default function DayView({
                   onClick={() => onEventClick?.(ev)}>
                   <ApprovalDot event={ev} />
                   <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
-                  {ev.title}
+                  {ctx?.renderEventContent?.(ev, { view: 'day', isCompact: true, color }) ?? ev.title}
                 </button>
               );
             })}

@@ -10,12 +10,17 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { WorksCalendar } from '../src/index';
-import type { WorksCalendarEvent } from '../src/index';
+import type { CalendarLayoutPreset, WorksCalendarEvent } from '../src/index';
 import { TRUCKS, TRUCK_ROUTES, DRIVERS, BASES, REGIONS } from './truckDemoData';
 import { getWaypoints } from './highways';
 import '../src/styles/soft.css';
 
-const CALENDAR_ID = 'dispatch-demo-v3';
+const params = new URLSearchParams(window.location.search);
+const requestedLayout = params.get('layout');
+const layout: CalendarLayoutPreset = requestedLayout === 'compact' || requestedLayout === 'operations'
+  ? requestedLayout : 'classic';
+const embedWidth = Number(params.get('width'));
+const CALENDAR_ID = layout === 'classic' ? 'dispatch-demo-v3' : `dispatch-demo-v3-${layout}`;
 
 // The static dataset is anchored at 2025-07-07 UTC for human-readability.
 // Shift every event by (today − anchor) at load so the demo always lands
@@ -232,6 +237,9 @@ try {
       key,
       JSON.stringify({
         title: 'Fleet Dispatch Demo',
+        ...(layout === 'operations' ? {
+          display: { enabledViews: ['day', 'agenda', 'schedule', 'base', 'assets', 'dispatch', 'planner', 'requests'] },
+        } : {}),
         team: {
           locationLabel: 'Base',
           assetsLabel: 'Truck',
@@ -249,10 +257,11 @@ try {
 
 function DemoApp() {
   return (
-    <div style={{ height: '100vh', width: '100vw', overflow: 'hidden' }}>
+    <div style={{ height: '100vh', width: embedWidth > 0 ? `min(${embedWidth}px, 100%)` : '100%', margin: 'auto', overflow: 'hidden' }}>
       <WorksCalendar
         calendarId={CALENDAR_ID}
-        initialView="dispatch"
+        initialView={layout === 'compact' ? 'month' : 'dispatch'}
+        layoutPreset={layout}
         theme="soft"
         events={FLEET_EVENTS}
         assets={ASSETS}

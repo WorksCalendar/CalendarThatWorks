@@ -1,3 +1,4 @@
+import EventStatusBadge from '../ui/EventStatusBadge';
 import type { DragEvent, TouchEvent } from 'react';
 import { useMemo, useState, useCallback, useRef } from 'react';
 import {
@@ -236,6 +237,7 @@ export default function AgendaView({
         key={key}
         className={className}
         data-cross-group={crossGroup || undefined}
+        data-wc-conflicting={ctx?.conflictingEventIds?.has(ev.id) || undefined}
         data-wc-priority={ev.visualPriority ?? undefined}
         draggable={dndEnabled || undefined}
         onDragStart={onDragStart}
@@ -244,9 +246,10 @@ export default function AgendaView({
         onClick={onClick}
         aria-label={crossGroup && sourceLabel ? `${ev.title} (from ${sourceLabel})` : undefined}
       >
+        <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
         <span className={styles['evDot']} style={{ background: color }} />
         <div className={styles['evBody']}>
-          <span className={styles['evTitle']}>{ev.title}</span>
+          <span className={styles['evTitle']}>{ctx?.renderEventContent?.(ev, { view: 'agenda', isCompact: true, color }) ?? ev.title}</span>
           <div className={styles['evMeta']}>
             {!ev.allDay && !isMultiDay && (
               <span>{format(ev.start, 'h:mm a')} – {format(ev.end, 'h:mm a')}</span>

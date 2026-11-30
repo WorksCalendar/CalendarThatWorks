@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Added classic, compact, and operations layout presets and composable toolbar,
+  quick-action, context panel, and event-content slots.
+- Narrow embeds keep context available in a drawer and show a selected-day
+  agenda in Month. Dispatch and Planner share calendar navigation and access
+  to saved views.
+
 - **Loosened mandatory chrome — toolbar, view tabs, left rail, and right
   panel are now optional.** Each region can be hidden via a new `show*` prop
   (`showToolbar`, `showViewSwitcher`, `showLeftRail`, `showRightPanel`) or
