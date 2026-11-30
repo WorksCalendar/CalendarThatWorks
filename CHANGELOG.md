@@ -70,6 +70,13 @@ support that actually works.
 
 ### Added
 
+- **Host-controlled settings.** New `config` prop: pass the owner settings
+  (theme, enabled views, labels, categories, team, …) from your own store;
+  settings-panel edits arrive via `onConfigSave` and apply when you pass the
+  new object back, and localStorage is not used. For uncontrolled calendars,
+  `defaultConfig` seeds settings when nothing is stored yet and
+  `persistConfig={false}` keeps them in memory only. Partial objects are
+  filled with defaults.
 - **`Calendar` and view plugins.** `Calendar` renders exactly the views passed
   in its new `views` prop (default: Month, Week, Day, Agenda, Schedule), so
   apps that don't use the operations views no longer ship them (~33 KB gzip

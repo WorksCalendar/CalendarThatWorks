@@ -10,8 +10,8 @@
  * a local-development convenience only — host apps must never pass it `true` in
  * production, where access has to be gated by `role`.
  */
-import { useState, useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
-import { loadConfig, saveConfig } from '../core/configSchema';
+import { useState, useCallback, useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
+import { loadStoredConfig, resolveConfig, saveConfig } from '../core/configSchema';
 import type { CalendarRole, OwnerConfig } from '../WorksCalendar.types';
 
 export type OwnerCfgHandle = {
@@ -27,13 +27,39 @@ export type OwnerCfgHandle = {
   openConfigToTab: (tabId: string | null, opts?: { smartViewEditId?: string | null | undefined }) => void;
 };
 
-export function useOwnerConfig({ calendarId, role = 'admin', onConfigSave, devMode = false }: {
+/**
+ * Where the owner config lives:
+ *   - controlled (`config` given): the host owns it. Edits are reported via
+ *     `onConfigSave`; nothing is read from or written to localStorage.
+ *   - uncontrolled: kept internally, seeded from localStorage (when
+ *     `persistConfig`), else from `defaultConfig`, and saved back to
+ *     localStorage on every edit unless `persistConfig` is false.
+ */
+export function useOwnerConfig({
+  calendarId, role = 'admin', onConfigSave, devMode = false,
+  config: controlledConfig, defaultConfig, persistConfig = true,
+}: {
   calendarId: string;
   role?: CalendarRole | undefined;
   onConfigSave?: ((config: OwnerConfig) => void) | undefined;
   devMode?: boolean | undefined;
+  config?: Partial<OwnerConfig> | undefined;
+  defaultConfig?: Partial<OwnerConfig> | undefined;
+  persistConfig?: boolean | undefined;
 }): OwnerCfgHandle {
-  const [config,        setConfig]        = useState<OwnerConfig>(() => loadConfig(calendarId));
+  const initialUncontrolled = (id: string): OwnerConfig =>
+    ((persistConfig ? loadStoredConfig(id) : null) ?? resolveConfig((defaultConfig ?? {}) as Record<string, unknown>)) as OwnerConfig;
+  const [internalConfig, setConfig] = useState<OwnerConfig>(() => initialUncontrolled(calendarId));
+  const isControlled = controlledConfig !== undefined;
+  const resolvedControlled = useMemo(
+    () => (controlledConfig === undefined ? null : resolveConfig(controlledConfig as Record<string, unknown>) as OwnerConfig),
+    [controlledConfig],
+  );
+  const config = resolvedControlled ?? internalConfig;
+  // Controlled mode: several functional updates in one tick must chain, so
+  // track the latest value we reported until the host passes a new config.
+  const latestControlledRef = useRef<OwnerConfig | null>(null);
+  useEffect(() => { latestControlledRef.current = null; }, [resolvedControlled]);
   const [configOpen,    setConfigOpen]    = useState(false);
   const [configInitialTab, setConfigInitialTab] = useState<string | null>(null);
   const [smartViewEditId, setSmartViewEditId] = useState<string | null>(null);
@@ -52,28 +78,35 @@ export function useOwnerConfig({ calendarId, role = 'admin', onConfigSave, devMo
   useEffect(() => {
     if (calendarIdRef.current === calendarId) return;
     calendarIdRef.current = calendarId;
-    setConfig(loadConfig(calendarId));
+    if (!isControlled) setConfig(initialUncontrolled(calendarId));
   }, [calendarId]);
 
   // Host app decides who can edit config — no client-side password.
   const isOwner = role === 'admin' || devMode;
 
   const updateConfig = useCallback((updater: OwnerConfig | ((prev: OwnerConfig) => OwnerConfig)) => {
+    if (resolvedControlled) {
+      const prev = latestControlledRef.current ?? resolvedControlled;
+      const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+      latestControlledRef.current = next;
+      onConfigSave?.(next);
+      return;
+    }
     // The state updater stays pure (it can be invoked more than once / for a
     // render that is later discarded). Capture the *current* `calendarId` so the
     // persist targets the calendar the edit was made against, even if the host
     // switches calendars before the commit effect runs.
     pendingSaveRef.current = calendarId;
     setConfig(prev => (typeof updater === 'function' ? updater(prev) : { ...prev, ...updater }));
-  }, [calendarId]);
+  }, [calendarId, resolvedControlled, onConfigSave]);
 
   useEffect(() => {
     const targetId = pendingSaveRef.current;
     if (targetId === null) return;
     pendingSaveRef.current = null;
-    saveConfig(targetId, config);
-    onConfigSave?.(config);
-  }, [config, onConfigSave]);
+    if (persistConfig) saveConfig(targetId, internalConfig);
+    onConfigSave?.(internalConfig);
+  }, [internalConfig, onConfigSave, persistConfig]);
 
   const closeConfig = useCallback(() => {
     setConfigOpen(false);

@@ -212,6 +212,26 @@ export type WorksCalendarProps = {
   calendarId?: string;
   onConfigSave?: (config: OwnerConfig) => void;
   /**
+   * Owner settings (theme, enabled views, labels, categories, team, …) as a
+   * controlled value. When set, it is the source of truth: edits made in the
+   * settings panel are reported through `onConfigSave` and only take effect
+   * once you pass the updated object back. Nothing is read from or written to
+   * localStorage. Partial objects are filled with defaults. (This is the
+   * runtime settings object, not the `CalendarConfig` setup-file format.)
+   */
+  config?: Partial<WorksCalendarConfig>;
+  /**
+   * Initial owner settings for an uncontrolled calendar, used when nothing
+   * is stored for this `calendarId` yet.
+   */
+  defaultConfig?: Partial<WorksCalendarConfig>;
+  /**
+   * Uncontrolled calendars save owner settings to localStorage
+   * (`wc-config-<calendarId>`) by default. Set false to keep them in memory
+   * only, e.g. when you persist them yourself via `onConfigSave`.
+   */
+  persistConfig?: boolean;
+  /**
    * Local development escape hatch. When `true`, the calendar treats the
    * current user as an owner regardless of `role` — every role/permission
    * check is bypassed. Intended only for local dev and demos; **never pass

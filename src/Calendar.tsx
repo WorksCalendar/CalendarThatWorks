@@ -93,6 +93,9 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
 
     // ── Owner ──
     onConfigSave,
+    config: hostConfig,
+    defaultConfig,
+    persistConfig,
 
     // ── Dev mode ──
     devMode                 = false,
@@ -227,6 +230,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     schema, cal, handleEmployeeAddInternal, handleEmployeeDeleteInternal,
   } = useCalendarSetup({
     calendarId, role, onConfigSave, devMode, weekStartDayProp,
+    config: hostConfig, defaultConfig, persistConfig,
     theme, backgroundImage, filterSchema, employees, assets, initialView,
     onViewChange, onEmployeeAdd, onEmployeeDelete,
   });
