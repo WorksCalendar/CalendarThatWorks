@@ -5,7 +5,7 @@ import {
   addMonths, subMonths, format,
 } from 'date-fns';
 import type { Day } from 'date-fns';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from './icons';
 import cls from './MiniCalendar.module.css';
 
 export interface MiniCalendarProps {

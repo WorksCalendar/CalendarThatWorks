@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ChangeEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { isSameDay } from 'date-fns';
-import { X, Clock, Tag, Anchor, StickyNote, Pencil, MessageSquare, Send } from 'lucide-react';
+import { X, Clock, Tag, Anchor, StickyNote, Pencil, MessageSquare, Send } from './icons';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import EventStatusBadge from './EventStatusBadge';
 import { createId } from 'works-calendar-engine';

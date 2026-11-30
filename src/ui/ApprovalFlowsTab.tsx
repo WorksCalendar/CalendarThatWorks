@@ -9,7 +9,7 @@
  * for Phase 2.
  */
 import { lazy, Suspense, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from './icons';
 import { createId } from 'works-calendar-engine';
 import { WORKFLOW_TEMPLATES } from '../core/workflow/templates';
 import { useSavedWorkflows } from '../hooks/useSavedWorkflows';

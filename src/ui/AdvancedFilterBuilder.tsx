@@ -27,7 +27,7 @@
  *   onCancelEdit     () => void — (edit mode) called when user cancels editing
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Plus, X, Check } from 'lucide-react';
+import { Plus, X, Check } from './icons';
 import { DEFAULT_FILTER_SCHEMA } from '../filters/filterSchema';
 import type { FilterField, FilterOption } from '../filters/filterSchema';
 import { useConditionBuilder } from '../hooks/useConditionBuilder';

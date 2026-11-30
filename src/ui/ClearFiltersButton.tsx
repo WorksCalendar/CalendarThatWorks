@@ -2,7 +2,7 @@
  * ClearFiltersButton — resets every filter back to its default value.
  * Disabled when no filters are currently active.
  */
-import { FilterX } from 'lucide-react';
+import { FilterX } from './icons';
 import styles from './ProfileBar.module.css';
 
 export default function ClearFiltersButton({

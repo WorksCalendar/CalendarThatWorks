@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu } from './icons';
 import cls from './AppHeader.module.css';
 
 export type AppHeaderMenuItem = {

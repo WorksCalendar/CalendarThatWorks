@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
-import { Bookmark, CalendarPlus, Download, Filter, Plus, Settings, Sparkles, Upload } from 'lucide-react';
+import { Bookmark, CalendarPlus, Download, Filter, Plus, Settings, Sparkles, Upload } from './icons';
 import { LeftRail, type LeftRailAction } from './LeftRail';
 import { RightPanel, RightPanelSection, CrewOnShiftList } from './RightPanel';
 import { exportVisibleEvents } from '../core/calendarViewConfig';

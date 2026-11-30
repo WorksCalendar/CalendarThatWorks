@@ -4,12 +4,13 @@
  * Lists saved views with one-click apply, save-current, rename, color change,
  * resave, delete, and visibility toggle (show/hide from ProfileBar chip strip).
  */
-import { useState, useRef, useEffect, type ComponentType } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   Plus, Bookmark, BookmarkCheck, Check,
   Pencil, Trash2, Eye, EyeOff, RefreshCw,
   CalendarDays, Calendar, Columns3, List, CalendarRange, Boxes, MapPin,
-} from 'lucide-react';
+} from './icons';
+import type { Icon as IconComponent } from './icons';
 import styles from './ViewsPanel.module.css';
 
 const PROFILE_COLORS = [
@@ -17,7 +18,7 @@ const PROFILE_COLORS = [
   '#8b5cf6', '#ec4899', '#06b6d4', '#f97316',
 ];
 
-const VIEW_ICON_MAP: Record<string, { Icon: ComponentType<{ size?: number | string }>; label: string }> = {
+const VIEW_ICON_MAP: Record<string, { Icon: IconComponent; label: string }> = {
   month:    { Icon: CalendarDays,  label: 'Month' },
   week:     { Icon: Columns3,      label: 'Week' },
   day:      { Icon: Calendar,      label: 'Day' },

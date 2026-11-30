@@ -20,7 +20,7 @@
  */
 import { useMemo, useState, type CSSProperties } from 'react';
 import { format } from 'date-fns';
-import { CheckCircle2, ChevronDown, Clock, Inbox, User, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Inbox, User, XCircle } from '../ui/icons';
 import EventStatusBadge from '../ui/EventStatusBadge';
 import ApprovalActionMenu, { allowedActionsFor } from '../ui/ApprovalActionMenu';
 import { lifecycleFromApprovalStage } from 'works-calendar-engine';

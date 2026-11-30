@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { AlertTriangle, ShieldCheck, Users, X } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, Users, X } from './icons';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useDirtyGuard } from '../hooks/useDirtyGuard';
 import { useEventDraftState, fromDatetimeLocal } from '../hooks/useEventDraftState';

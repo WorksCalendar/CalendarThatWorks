@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Settings, Pencil, Trash2, RefreshCw, Check, X,
   Eye, EyeOff, Settings2, ChevronDown,
-} from 'lucide-react';
+} from './icons';
 import styles from './ProfileBar.module.css';
 
 const PROFILE_COLORS = [

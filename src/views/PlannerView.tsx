@@ -22,7 +22,7 @@ import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Boxes, Plus, TriangleAlert, Clock, CircleCheck, ChevronDown, Send, FileText,
-} from 'lucide-react';
+} from '../ui/icons';
 import '../styles/utilities.css';
 
 // ─── Agnostic data model ────────────────────────────────────────────────────

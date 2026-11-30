@@ -11,7 +11,7 @@
  * The component is purely presentational: it takes a `result` from the
  * engine and two callbacks. It does not mutate state itself.
  */
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X } from './icons';
 import type { MouseEvent } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import styles from './ConflictModal.module.css';

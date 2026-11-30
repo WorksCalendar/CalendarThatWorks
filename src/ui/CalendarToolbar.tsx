@@ -2,7 +2,7 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import SearchBar from './SearchBar';
 import TimezonePicker from './TimezonePicker';
 import { format, startOfWeek, endOfWeek } from 'date-fns';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from './icons';
 import type { EventTemplateV1 } from '../api/v1/templates';
 import { AppHeader } from './AppHeader';
 import { ViewSwitcher } from './ViewSwitcher';

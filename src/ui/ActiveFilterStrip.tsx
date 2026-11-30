@@ -14,7 +14,7 @@
  * can render even when FilterBar is hidden (which is the default since
  * the move to FilterGroupSidebar).
  */
-import { X } from 'lucide-react';
+import { X } from './icons';
 import { buildActiveFilterPills, clearFilterValue } from '../filters/filterState';
 import type { FilterField } from '../filters/filterSchema';
 import styles from './ActiveFilterStrip.module.css';

@@ -1,5 +1,5 @@
 /**
- * viewIcons.ts — Single source of truth for the lucide icon + accessible
+ * viewIcons.ts — Single source of truth for the icon + accessible
  * label paired with each calendar view id.
  *
  * Used by:
@@ -10,14 +10,14 @@
  * view ids should land here too so every surface that renders a view
  * picker gets the icon for free.
  */
-import type { ComponentType, SVGProps } from 'react';
 import {
   CalendarDays, Calendar, Columns3, List, CalendarRange,
   Boxes, MapPin, Radio, Map as MapIcon, ClipboardList,
-} from 'lucide-react';
+} from './icons';
+import type { Icon } from './icons';
 
 export type ViewIconEntry = {
-  Icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
+  Icon: Icon;
   label: string;
 };
 

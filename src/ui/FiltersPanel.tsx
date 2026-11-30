@@ -5,7 +5,7 @@
  * Uses the shared useConditionBuilder hook for condition state management.
  */
 import { useEffect } from 'react';
-import { Plus, X, Filter } from 'lucide-react';
+import { Plus, X, Filter } from './icons';
 import type { UseConditionBuilderResult } from '../hooks/useConditionBuilder';
 import type { FilterField } from '../filters/filterSchema';
 import styles from './FiltersPanel.module.css';

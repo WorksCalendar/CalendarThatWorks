@@ -2,7 +2,7 @@
  * FilterBar — schema-driven filter controls with grouped dropdown menus.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X, ChevronDown } from 'lucide-react';
+import { Search, X, ChevronDown } from './icons';
 import { DEFAULT_FILTER_SCHEMA } from '../filters/filterSchema';
 import { buildActiveFilterPills, clearFilterValue, hasActiveFilters as computeHasActiveFilters } from '../filters/filterState';
 import type { FilterField, FilterOption } from '../filters/filterSchema';

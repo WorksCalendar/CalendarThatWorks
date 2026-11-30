@@ -4,7 +4,7 @@
  * button when one is wired). Standard modal contract: focus trap, Escape
  * closes, click-outside dismisses.
  */
-import { Keyboard, X } from 'lucide-react';
+import { Keyboard, X } from './icons';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import styles from './KeyboardHelpOverlay.module.css';
 

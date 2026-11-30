@@ -5,7 +5,7 @@
  * .csv files → routed to CSVImportDialog for column mapping + preview.
  */
 import { useState, useRef, type ChangeEvent, type DragEvent } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload } from './icons';
 import { parseICS } from '../core/icalParser';
 import type { WorksCalendarEvent } from '../types/events';
 import ImportPreview from './ImportPreview';

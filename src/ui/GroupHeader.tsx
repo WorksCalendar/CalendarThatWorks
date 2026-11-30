@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight } from './icons'
 import type { KeyboardEvent } from 'react'
 import styles from '../styles/GroupHeader.module.css'
 

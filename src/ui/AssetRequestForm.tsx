@@ -11,7 +11,7 @@
  */
 import { useMemo, useState } from 'react';
 import type { FormEvent, ChangeEvent, MouseEvent } from 'react';
-import { X, ShieldCheck } from 'lucide-react';
+import { X, ShieldCheck } from './icons';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useDirtyGuard } from '../hooks/useDirtyGuard';
 import { toDatetimeLocal, fromDatetimeLocal } from '../hooks/useEventDraftState';

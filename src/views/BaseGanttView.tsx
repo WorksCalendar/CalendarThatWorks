@@ -21,7 +21,7 @@ import {
   addDays, startOfDay, format, isToday, isWeekend,
   differenceInCalendarDays, min, max,
 } from 'date-fns';
-import { Phone } from 'lucide-react';
+import { Phone } from '../ui/icons';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import styles from './BaseGanttView.module.css';
 import type { CalendarViewEvent } from '../types/ui';

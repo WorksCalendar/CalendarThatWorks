@@ -20,7 +20,7 @@
  * decides what to do (typically capture as a saved-view chip).
  */
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from './icons';
 import styles from './CascadePanel.module.css';
 
 export type CascadeSelections = Readonly<Record<string, readonly string[]>>;

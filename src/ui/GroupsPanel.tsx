@@ -6,7 +6,7 @@
  * with auto-assigned color swatches, and toggle "Show empty groups."
  */
 import { useMemo } from 'react';
-import { Plus, X, Layers } from 'lucide-react';
+import { Plus, X, Layers } from './icons';
 import SortControls from './SortControls';
 import type { SortConfig } from '../types/grouping';
 import type { FilterField } from '../filters/filterSchema';

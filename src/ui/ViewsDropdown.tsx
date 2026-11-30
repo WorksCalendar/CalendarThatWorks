@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BookmarkCheck, Bookmark, Eye, EyeOff, ChevronDown,
   CalendarDays, Calendar, Columns3, List, CalendarRange, Boxes, Radio,
-} from 'lucide-react';
+} from './icons';
 import styles from './ProfileBar.module.css';
 
 const VIEW_ICON_MAP = {

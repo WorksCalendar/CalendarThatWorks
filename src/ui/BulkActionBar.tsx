@@ -1,4 +1,4 @@
-import { Trash2, X, CheckSquare } from 'lucide-react';
+import { Trash2, X, CheckSquare } from './icons';
 import styles from './BulkActionBar.module.css';
 
 export interface BulkActionBarProps {

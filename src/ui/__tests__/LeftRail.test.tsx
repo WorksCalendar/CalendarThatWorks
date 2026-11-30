@@ -10,7 +10,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import '@testing-library/jest-dom';
-import { Bookmark, Filter, Settings } from 'lucide-react';
+import { Bookmark, Filter, Settings } from '../icons';
 
 import { LeftRail } from '../LeftRail';
 

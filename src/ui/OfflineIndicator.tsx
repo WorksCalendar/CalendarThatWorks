@@ -1,4 +1,4 @@
-import { WifiOff } from 'lucide-react';
+import { WifiOff } from './icons';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import styles from './OfflineIndicator.module.css';
 

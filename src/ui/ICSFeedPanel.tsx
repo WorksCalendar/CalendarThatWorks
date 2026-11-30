@@ -10,7 +10,7 @@
  *   onToggle    — (id: string) => void
  */
 import { useState, useRef, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Plus, Trash2, RefreshCw, AlertCircle, CheckCircle, Link } from 'lucide-react';
+import { Plus, Trash2, RefreshCw, AlertCircle, CheckCircle, Link } from './icons';
 import { fetchAndParseICS } from '../core/icalParser';
 import styles from './ConfigPanel.module.css';
 

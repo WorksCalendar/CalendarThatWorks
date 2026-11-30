@@ -12,7 +12,7 @@
  */
 import { useState, useRef } from 'react';
 import { format } from 'date-fns';
-import { Upload, ChevronLeft, ChevronRight, Save, Trash2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Upload, ChevronLeft, ChevronRight, Save, Trash2, AlertCircle, CheckCircle } from './icons';
 import {
   parseCSV,
   suggestMapping,
