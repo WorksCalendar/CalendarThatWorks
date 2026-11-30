@@ -67,6 +67,11 @@ export interface CalendarViewDefinition {
    */
   alwaysOn?: boolean;
   /**
+   * Horizontal swipe on touch devices moves to the previous / next period.
+   * Leave off for views that scroll horizontally themselves.
+   */
+  swipeNavigation?: boolean;
+  /**
    * Date range the view displays, used to fetch events (`fetchEvents`).
    * Defaults to the calendar month containing `date`.
    */

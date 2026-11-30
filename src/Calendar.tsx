@@ -45,10 +45,6 @@ import CalendarErrorBoundary     from './ui/CalendarErrorBoundary';
 import styles from './WorksCalendar.module.css';
 import './styles/family/index.css';
 
-// Views whose layout is a vertical calendar grid/list, so a horizontal
-// touch swipe unambiguously maps to "previous / next period". Timeline-style
-// views (timeline, base, assets) are intentionally excluded — they scroll
-// horizontally and a swipe there would fight the scroll container.
 // Shared defaults for omitted array/object props. A literal `= []` default
 // creates a new value every render, which invalidates every memo that
 // depends on it.
@@ -56,8 +52,6 @@ const NO_EVENTS: NonNullable<WorksCalendarProps['events']> = [];
 const NO_TEMPLATES: NonNullable<WorksCalendarProps['scheduleTemplates']> = [];
 const NO_NOTES: NonNullable<WorksCalendarProps['notes']> = {};
 const NO_EMPLOYEES: NonNullable<WorksCalendarProps['employees']> = [];
-
-const SWIPE_NAV_VIEWS = new Set(['month', 'week', 'day', 'agenda', 'schedule']);
 
 interface CalendarImplProps extends WorksCalendarProps {
   views: readonly CalendarViewDefinition[];
@@ -256,7 +250,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     pendingAlert, setPendingAlert, recurringPrompt,
     announcerRef, fetchLoading, sourceStore, feedErrors, isFetchingFeeds,
     configuredBases, configuredRegions, profileLabels, locationLabel, assetsLabel,
-    VIEWS, scopedEvents, categories, eventFormCats,
+    VIEWS, offeredViews, scopedEvents, categories, eventFormCats,
     resolvedAssetRequestCategories, canRequestAsset,
     resources, filterBarSchema, visibleEvents, onShiftIds,
   } = useCalendarDataPipeline({
@@ -358,7 +352,9 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
   const swipeAreaRef = useRef<HTMLDivElement | null>(null);
   useTouchSwipe({
     targetRef: swipeAreaRef,
-    enabled: SWIPE_NAV_VIEWS.has(cal.view),
+    // Per-view opt-in: horizontally scrolling views (timelines) leave it off
+    // so a swipe doesn't fight the scroll container.
+    enabled: VIEWS.some((v) => v.id === cal.view && v.swipeNavigation === true),
     onSwipeLeft: () => cal.navigate(1),
     onSwipeRight: () => cal.navigate(-1),
   });
@@ -608,6 +604,8 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
           />
 
           <CalendarModals
+            availableViews={offeredViews}
+            viewTogglesEnabled={respectEnabledViews}
             selectedEvent={selectedEvent}
             setSelectedEvent={setSelectedEvent}
             renderHoverCard={renderHoverCard}

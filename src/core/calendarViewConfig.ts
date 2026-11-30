@@ -22,7 +22,7 @@ export function opAnnouncement(op: AnnouncedOp): string {
 
 export type ViewGroup = 'calendar' | 'operations';
 /** View metadata the toolbar and view switcher read. */
-export type ViewDef = Pick<CalendarViewDefinition, 'id' | 'label' | 'hint' | 'group' | 'ownsChrome' | 'alwaysOn'>;
+export type ViewDef = Pick<CalendarViewDefinition, 'id' | 'label' | 'hint' | 'group' | 'ownsChrome' | 'alwaysOn' | 'swipeNavigation'>;
 
 export const DEFAULT_SCHEDULE_INSTANTIATION_LIMITS = {
   previewMax: 200,

@@ -1,3 +1,4 @@
+import type { ViewDef } from '../core/calendarViewConfig';
 import type { ReactNode } from 'react';
 import type { NormalizedEvent } from './events';
 import type { EventStatus, EventLifecycleState } from './events';
@@ -114,6 +115,16 @@ export type ConfigPanelTabId =
   | 'requestForm';
 
 export interface ConfigPanelProps {
+  /**
+   * Views the calendar offers, for the Display tab's default-view picker
+   * and visibility toggles. Omitted: the built-in view list.
+   */
+  availableViews?: readonly ViewDef[] | undefined;
+  /**
+   * Whether owners can hide/show views (WorksCalendar). `Calendar` shows
+   * exactly the views the host passes, so the toggles are hidden there.
+   */
+  viewTogglesEnabled?: boolean | undefined;
   config: WorksCalendarConfig;
   categories: string[];
   resources: string[];

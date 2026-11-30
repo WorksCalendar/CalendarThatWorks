@@ -183,16 +183,18 @@ export function useCalendarDataPipeline({
   const locationLabel = ownerCfg.config?.['team']?.locationLabel ?? profileLabels.location;
   const assetsLabel   = ownerCfg.config?.['team']?.assetsLabel   ?? profileLabels.resource;
 
+  /** Every view this calendar can offer, with profile-aware labels. */
+  const offeredViews = useMemo(() => viewDefs.map(v => {
+    if (v.id === 'base')   return { ...v, label: locationLabel };
+    if (v.id === 'assets') return { ...v, label: `${assetsLabel}s` };
+    return v;
+  }), [viewDefs, locationLabel, assetsLabel]);
+
+  /** The views currently shown in the switcher. */
   const VIEWS = useMemo(() => {
     const enabled = new Set<string>(ownerCfg.config?.['display']?.enabledViews ?? []);
-    return viewDefs
-      .filter(v => !respectEnabledViews || v.alwaysOn || enabled.has(v.id))
-      .map(v => {
-        if (v.id === 'base')   return { ...v, label: locationLabel };
-        if (v.id === 'assets') return { ...v, label: `${assetsLabel}s` };
-        return v;
-      });
-  }, [viewDefs, respectEnabledViews, ownerCfg.config?.['display']?.enabledViews, locationLabel, assetsLabel]);
+    return offeredViews.filter(v => !respectEnabledViews || v.alwaysOn || enabled.has(v.id));
+  }, [offeredViews, respectEnabledViews, ownerCfg.config?.['display']?.enabledViews]);
 
   // Tracks the calendarId for which the initial view was last resolved.
   // Using the calendarId (not a boolean) means a switch to a different
@@ -270,7 +272,7 @@ export function useCalendarDataPipeline({
     profileLabels,
     locationLabel,
     assetsLabel,
-    VIEWS,
+    VIEWS, offeredViews,
     scopedEvents,
     categories,
     eventFormCats,

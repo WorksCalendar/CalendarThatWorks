@@ -15,6 +15,7 @@ const AgendaView = lazy(() => import('../AgendaView'));
 
 export const monthView: CalendarViewDefinition = builtinView({
   id: 'month',
+  swipeNavigation: true,
   label: 'Month',
   alwaysOn: true,
   hint: 'Scheduled events — appointments, missions, PTO',
@@ -27,6 +28,7 @@ export const monthView: CalendarViewDefinition = builtinView({
 
 export const weekView: CalendarViewDefinition = builtinView({
   id: 'week',
+  swipeNavigation: true,
   label: 'Week',
   alwaysOn: true,
   hint: 'Scheduled events by day — not staffing or on-call',
@@ -36,6 +38,7 @@ export const weekView: CalendarViewDefinition = builtinView({
 
 export const dayView: CalendarViewDefinition = builtinView({
   id: 'day',
+  swipeNavigation: true,
   label: 'Day',
   group: 'calendar',
   render: (_ctx, g) => <DayView {...(g.sharedViewProps as unknown as ComponentProps<typeof DayView>)} />,
@@ -43,6 +46,7 @@ export const dayView: CalendarViewDefinition = builtinView({
 
 export const agendaView: CalendarViewDefinition = builtinView({
   id: 'agenda',
+  swipeNavigation: true,
   label: 'Agenda',
   group: 'calendar',
   render: (_ctx, g) => (
@@ -61,6 +65,7 @@ export const agendaView: CalendarViewDefinition = builtinView({
 
 export const scheduleView: CalendarViewDefinition = builtinView({
   id: 'schedule',
+  swipeNavigation: true,
   label: 'Schedule',
   hint: 'Staffing — day/night shifts, on-call rotation, duty status',
   group: 'calendar',

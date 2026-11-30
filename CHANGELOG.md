@@ -60,6 +60,8 @@ support that actually works.
 
 ### Removed
 
+- Unused `ProfileBar`, `ViewsDropdown`, `CustomizeQuickViewsPanel`,
+  `ClearFiltersButton` and `viewIcons` (~1,500 lines nothing rendered).
 - Dependencies `@radix-ui/react-slider`, `class-variance-authority`, `clsx`,
   `fuse.js` and `tailwind-merge`, and the Tailwind/PostCSS toolchain.
 
@@ -75,6 +77,11 @@ support that actually works.
   `assetsView` / `baseView` (`/resources`), `dispatchView` / `plannerView`
   (`/dispatch`) and `requestsView` (`/workflow`). `WorksCalendar` is unchanged
   and also accepts `views`.
+- The settings panel's Display tab lists the calendar's actual views (custom
+  ones included) in the default-view picker. Its visibility toggles now cover
+  every optional view, including Requests, and are hidden under `Calendar`,
+  where the host chooses the views. Swipe navigation is a per-view
+  `swipeNavigation` flag instead of a hard-coded list.
 - `createNextHandler` (server-side REST endpoint for `RestAdapter`) and
   `useSyncedCalendar` are exported from `works-calendar/adapters`. Both were
   documented but not reachable from the package.

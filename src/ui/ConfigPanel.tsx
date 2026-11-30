@@ -10,6 +10,7 @@ import {
   APPROVAL_STAGE_IDS,
   APPROVAL_ACTIONS,
 } from '../core/configSchema';
+import type { ViewDef } from '../core/calendarViewConfig';
 import type {
   ConfigPanelProps,
   ConfigPanelTabId,
@@ -295,6 +296,8 @@ export default function ConfigPanel({
   // Restart the guided setup; the SetupTab renders a button when set.
   onReopenSetup,
   enableApprovalFlowsTab = true,
+  availableViews,
+  viewTogglesEnabled = true,
 }: ConfigPanelProps) {
   // Saved-flash plumbing: every host write committed through this panel
   // pulses the header pill so users see their change land. Wrappers stay
@@ -501,7 +504,7 @@ export default function ConfigPanel({
           {tab === 'eventFields' && <EventFieldsTab config={config} categories={categories} onUpdate={onUpdate} />}
           {tab === 'categories'  && <CategoriesTab   config={config} onUpdate={onUpdate} />}
           {tab === 'assets'      && <AssetsTab       config={config} onUpdate={onUpdate} items={items} />}
-          {tab === 'display'     && <DisplayTab     config={config} onUpdate={onUpdate} />}
+          {tab === 'display'     && <DisplayTab     config={config} onUpdate={onUpdate} availableViews={availableViews} viewTogglesEnabled={viewTogglesEnabled} />}
           {tab === 'theme'       && <ThemeCustomizer theme={config['customTheme']} onChange={onUpdate} />}
           {tab === 'feeds'       && (
             <SourcePanel
@@ -2087,7 +2090,24 @@ export function AssetsTab({ config, onUpdate, items = [] }: AssetsTabProps) {
 }
 
 /* ----- Display tab ----- */
-function DisplayTab({ config, onUpdate }: ConfigPanelSectionProps) {
+/** Built-in views, for a ConfigPanel rendered without `availableViews`. */
+const FALLBACK_VIEWS: readonly ViewDef[] = [
+  { id: 'month', label: 'Month', alwaysOn: true },
+  { id: 'week', label: 'Week', alwaysOn: true },
+  { id: 'day', label: 'Day' },
+  { id: 'agenda', label: 'Agenda' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'base', label: 'Base' },
+  { id: 'assets', label: 'Assets' },
+  { id: 'dispatch', label: 'Dispatch' },
+  { id: 'planner', label: 'Planner' },
+  { id: 'requests', label: 'Requests' },
+];
+
+function DisplayTab({ config, onUpdate, availableViews, viewTogglesEnabled = true }: ConfigPanelSectionProps & {
+  availableViews?: ConfigPanelProps['availableViews'];
+  viewTogglesEnabled?: boolean;
+}) {
   const d = config['display'] ?? {};
   const labels = config['filterUi']?.groupLabels ?? {};
   const set = (key: string, val: unknown) => onUpdate(c => ({ ...c, display: { ...(c['display'] ?? {}), [key]: val } }));
@@ -2111,6 +2131,29 @@ function DisplayTab({ config, onUpdate }: ConfigPanelSectionProps) {
     set('enabledViews', next);
   };
 
+  // Built-in labels keep their descriptive suffixes; custom views use
+  // their own label.
+  const locationLabel = config['team']?.locationLabel ?? 'Base';
+  const assetsLabel = config['team']?.assetsLabel ?? 'Asset';
+  const BUILTIN_TOGGLE_LABELS: Record<string, string> = {
+    schedule: 'Schedule (gantt)',
+    base: `${locationLabel} (location-first)`,
+    assets: `${assetsLabel}s`,
+    dispatch: 'Dispatch (readiness board)',
+    planner: 'Planner (resource allocation)',
+    requests: 'Requests (approval queue)',
+  };
+  // Without `availableViews`, keep the historical picker (no Planner/Requests).
+  const views = availableViews ?? FALLBACK_VIEWS.filter(v => v.id !== 'planner' && v.id !== 'requests');
+  const defaultViewOptions = views.map(v => ({
+    id: v.id,
+    label: v.id === 'base' ? locationLabel : v.label,
+  }));
+  const toggleableViews = (availableViews
+    ? availableViews.filter(v => !v.alwaysOn)
+    : FALLBACK_VIEWS.filter(v => !v.alwaysOn && v.id !== 'requests')
+  ).map(v => ({ id: v.id, label: BUILTIN_TOGGLE_LABELS[v.id] ?? v.label }));
+
   // Chrome (panels & bars) — every flag defaults to "shown" (true) when
   // absent, so an untouched calendar keeps its full layout.
   const chrome = (d.chrome ?? {}) as Record<string, unknown>;
@@ -2119,31 +2162,20 @@ function DisplayTab({ config, onUpdate }: ConfigPanelSectionProps) {
 
   return (
     <div className={styles['section']}>
-      <div className={styles['formRow']}>
+      <label className={styles['formRow']}>
         <span>Default view</span>
         <select className={styles['select']} value={d.defaultView} onChange={e => set('defaultView', e.target.value)}>
-          {['month','week','day','agenda','schedule','base','assets','dispatch'].map(v => (
-            <option key={v} value={v}>
-              {v === 'base'
-                ? (config['team']?.locationLabel ?? 'Base')
-                : v.charAt(0).toUpperCase() + v.slice(1)}
-            </option>
+          {defaultViewOptions.map(v => (
+            <option key={v.id} value={v.id}>{v.label}</option>
           ))}
         </select>
-      </div>
+      </label>
 
-      {/* ── Visible tabs ── */}
+      {/* ── Visible tabs (WorksCalendar only; Calendar shows the host's views) ── */}
+      {viewTogglesEnabled && <>
       <p className={styles['fieldGroupLabel']} style={{ marginTop: 12 }}>Visible tabs</p>
       <p className={styles['sectionDesc']}>Month and Week are always on. Toggle the rest to keep the top bar focused on what your team uses.</p>
-      {[
-        { id: 'day',      label: 'Day' },
-        { id: 'agenda',   label: 'Agenda' },
-        { id: 'schedule', label: 'Schedule (gantt)' },
-        { id: 'base',     label: `${config['team']?.locationLabel ?? 'Base'} (location-first)` },
-        { id: 'assets',   label: `${config['team']?.assetsLabel ?? 'Asset'}s` },
-        { id: 'dispatch', label: 'Dispatch (readiness board)' },
-        { id: 'planner',  label: 'Planner (resource allocation)' },
-      ].map(v => (
+      {toggleableViews.map(v => (
         <label key={v.id} className={styles['toggle']}>
           <span>{v.label}</span>
           <input
@@ -2154,14 +2186,15 @@ function DisplayTab({ config, onUpdate }: ConfigPanelSectionProps) {
           <span className={styles['toggleTrack']} />
         </label>
       ))}
+      </>}
 
-      <div className={styles['formRow']}>
+      <label className={styles['formRow']}>
         <span>Week starts on</span>
         <select className={styles['select']} value={d.weekStartDay} onChange={e => set('weekStartDay', +e.target.value)}>
           <option value={0}>Sunday</option>
           <option value={1}>Monday</option>
         </select>
-      </div>
+      </label>
 
       <label className={styles['formRow']}>
         <span>Day view start (hour)</span>
