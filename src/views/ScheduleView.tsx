@@ -32,11 +32,8 @@ import type {
   ReactNode,
   TouchEvent as ReactTouchEvent,
 } from 'react';
-import {
-  startOfMonth, endOfMonth, eachDayOfInterval,
-  format, isToday, isWeekend,
-  differenceInCalendarDays, startOfDay, addDays, min, max,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, eachDayOfInterval, isToday, isWeekend, differenceInCalendarDays, startOfDay, addDays, min, max } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { displayEndDay } from '../core/layout';
 import EmployeeActionCard from '../ui/EmployeeActionCard';
@@ -240,6 +237,7 @@ export default function ScheduleView({
   bases = [],
   dayWindow,
 }: ScheduleViewProps) {
+  const format = useDateFormat();
   const ctx = useCalendarContext() as TimelineContextValue | null;
 
   // ── Shift coverage menu state ─────────────────────────────────────────────

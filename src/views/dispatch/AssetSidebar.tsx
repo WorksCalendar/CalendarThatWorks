@@ -14,6 +14,7 @@ import type {
   DispatchFacility,
   DispatchStop,
 } from './types';
+import { useLocaleTag } from '../../core/locale';
 
 const HOS_FLAG_LABEL: Record<string, string> = {
   'on-duty-over': 'Over 14h on-duty cap',
@@ -53,6 +54,7 @@ export function AssetSidebar({
   onSelectAsset,
   hosByAsset,
 }: Props) {
+  const localeTag = useLocaleTag();
   // Bucket conflicts in the viewer's wall-clock day so the sidebar's
   // CONFLICT badges line up with what the dispatcher would call "today",
   // not the UTC day of the cursor.
@@ -77,7 +79,7 @@ export function AssetSidebar({
   }
   const conflictedAssets = new Set(firstConflictByAsset.keys());
   const fmtConflictTime = (d: Date) =>
-    d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC', hour12: false });
+    d.toLocaleTimeString(localeTag, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC', hour12: false });
 
   const facilitiesByCode = new Map(facilities.map((f) => [f.code, f]));
 

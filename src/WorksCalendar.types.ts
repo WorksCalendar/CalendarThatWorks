@@ -1,3 +1,4 @@
+import type { Locale } from 'date-fns';
 import type { ReactNode } from 'react';
 import type { LeftRailAction } from './ui/LeftRail';
 import type { FocusChipDef } from './ui/FocusChips';
@@ -231,6 +232,12 @@ export type WorksCalendarProps = {
    * only, e.g. when you persist them yourself via `onConfigSave`.
    */
   persistConfig?: boolean;
+  /**
+   * date-fns locale for month/day names, AM/PM and date ordering, e.g.
+   * `import { de } from 'date-fns/locale'`. Defaults to English. Set
+   * `weekStartDay` alongside it if the locale's weeks start on Monday.
+   */
+  locale?: Locale;
   /**
    * Local development escape hatch. When `true`, the calendar treats the
    * current user as an owner regardless of `role` — every role/permission

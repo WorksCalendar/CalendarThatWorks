@@ -1,9 +1,7 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import {
-  startOfWeek, endOfWeek, eachDayOfInterval,
-  format, isSameDay, isToday, startOfDay, addDays,
-} from 'date-fns';
+import { startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, startOfDay, addDays } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import type { Day } from 'date-fns';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { layoutSpans } from '../core/layout';
@@ -41,6 +39,7 @@ function isMultiDay(ev: WeekViewEvent) {
 export default function WeekView({
   currentDate, events, onEventClick, onEventMove, onDateSelect, weekStartDay = 0,
 }: WeekViewProps) {
+  const format = useDateFormat();
   const ctx = useCalendarContext();
   const [focusedDay,   setFocusedDay]   = useState(() => startOfDay(currentDate));
   const [overflowDay,  setOverflowDay]  = useState<Date | null>(null);

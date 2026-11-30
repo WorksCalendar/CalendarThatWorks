@@ -1,7 +1,8 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import SearchBar from './SearchBar';
 import TimezonePicker from './TimezonePicker';
-import { format, startOfWeek, endOfWeek } from 'date-fns';
+import { startOfWeek, endOfWeek } from 'date-fns';
+import { useDateFormat, type DateFormatter } from '../core/locale';
 import { Sparkles } from './icons';
 import type { EventTemplateV1 } from '../api/v1/templates';
 import { AppHeader } from './AppHeader';
@@ -78,7 +79,7 @@ export interface CalendarToolbarProps {
   onTimezoneChange?: (tz: string) => void;
 }
 
-function getDateLabel(view: string, currentDate: Date, weekStartDay: 0 | 1 | 2 | 3 | 4 | 5 | 6) {
+function getDateLabel(view: string, currentDate: Date, weekStartDay: 0 | 1 | 2 | 3 | 4 | 5 | 6, format: DateFormatter) {
   switch (view) {
     case 'day':
       return format(currentDate, 'EEEE, MMMM d, yyyy');
@@ -110,6 +111,7 @@ export default function CalendarToolbar({
   showViewSwitcher = true,
   showTimezonePicker, displayTimezone, onTimezoneChange,
 }: CalendarToolbarProps) {
+  const format = useDateFormat();
   // Voiding refs to unused props so TypeScript doesn't complain about the
   // legacy surface (these props are still accepted to keep the embedder
   // API stable; their content has moved to the LeftRail).
@@ -137,7 +139,7 @@ export default function CalendarToolbar({
       <button type="button" className={styles['todayShortcut']} onClick={cal.goToToday}>Today</button>
       <DatePickerDropdown
         currentDate={cal.currentDate}
-        label={getDateLabel(cal.view, cal.currentDate, weekStartDay)}
+        label={getDateLabel(cal.view, cal.currentDate, weekStartDay, format)}
         onDateChange={cal.setCurrentDate}
         onToday={cal.goToToday}
         onPrev={() => cal.navigate(-1)}

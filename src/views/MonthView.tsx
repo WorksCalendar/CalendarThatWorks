@@ -1,10 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useId, useMemo, useState, useRef, useEffect, useCallback } from 'react';
-import {
-  startOfMonth, endOfMonth, startOfWeek, endOfWeek,
-  eachDayOfInterval, isSameMonth, isSameDay, isToday,
-  format, getISOWeek, startOfDay, addDays, subDays,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isToday, getISOWeek, startOfDay, addDays, subDays } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import type { Day } from 'date-fns';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { displayEndDay, layoutSpans } from '../core/layout';
@@ -44,6 +41,7 @@ export default function MonthView({
   currentDate, events, onEventClick, onEventMove, onDateSelect,
   config, weekStartDay = 0, pillHoverTitle = false, canAddOnDay = Boolean(onDateSelect),
 }: MonthViewProps) {
+  const format = useDateFormat();
   const [popoverState, setPopoverState] = useState<{ day: Date; anchorRect: DOMRect } | null>(null);
   const [hoveredWeekIdx, setHoveredWeekIdx] = useState<number | null>(null);
   const [paneWidth, setPaneWidth] = useState(1024);

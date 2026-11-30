@@ -1,10 +1,8 @@
 import EventStatusBadge from '../ui/EventStatusBadge';
 import type { DragEvent, TouchEvent } from 'react';
 import { useMemo, useState, useCallback, useRef } from 'react';
-import {
-  startOfMonth, endOfMonth, eachDayOfInterval,
-  format, isToday, startOfDay,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, eachDayOfInterval, isToday, startOfDay } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { displayEndDay } from '../core/layout';
 import { buildGroupTree } from '../hooks/useGrouping.ts';
@@ -51,6 +49,7 @@ export default function AgendaView({
   showAllGroups = false,
   employees,
 }: AgendaViewProps) {
+  const format = useDateFormat();
   const ctx = useCalendarContext();
 
   // Resolve resource IDs (e.g. "emp-sarah") to display names (e.g. "Sarah Chen").

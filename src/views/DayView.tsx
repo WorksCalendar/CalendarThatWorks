@@ -1,9 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useMemo, useRef, useCallback, useState, useEffect } from 'react';
-import {
-  format, isToday, isSameDay, getHours, getMinutes,
-  startOfDay, addDays,
-} from 'date-fns';
+import { isToday, isSameDay, getHours, getMinutes, startOfDay, addDays } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { hoursInTimezone } from 'works-calendar-engine';
 import { layoutOverlaps } from '../core/layout';
@@ -30,6 +28,7 @@ type DayViewProps = {
 export default function DayView({
   currentDate, events, onEventClick, onEventMove, onEventResize, onDateSelect, config,
 }: DayViewProps) {
+  const format = useDateFormat();
   const ctx = useCalendarContext();
   const dayStart  = (config?.display?.['dayStart'] as number | undefined) ?? 6;
   const dayEnd    = (config?.display?.['dayEnd']   as number | undefined) ?? 22;

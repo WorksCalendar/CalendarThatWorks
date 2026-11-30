@@ -20,6 +20,7 @@ import { useModalState }         from './hooks/useModalState';
 import { useTouchSwipe }         from './hooks/useTouchSwipe';
 import { useKeyboardShortcuts }  from './hooks/useKeyboardShortcuts';
 import { CalendarContext }       from './core/CalendarContext';
+import { LocaleContext }         from './core/locale';
 import type { CalendarContextValue } from './types/ui';
 import { captureSavedViewFields } from './core/viewScope';
 import { AppShell }              from './ui/AppShell';
@@ -96,6 +97,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     config: hostConfig,
     defaultConfig,
     persistConfig,
+    locale,
 
     // ── Dev mode ──
     devMode                 = false,
@@ -412,6 +414,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
 
   return (
     <CalendarErrorBoundary>
+      <LocaleContext.Provider value={locale}>
       <CalendarContext.Provider value={ctxValue}>
         <div ref={rootRef} className={styles['root']} data-wc-theme={effectiveTheme} data-wc-theme-family={themeFamily} data-wc-theme-mode={themeMode} data-wc-density={density ?? undefined} data-testid="works-calendar" data-wc-edit-mode={editMode ? '' : undefined} data-print-root="" style={rootStyle}>
           {devMode && (
@@ -717,6 +720,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
           />
         </div>
       </CalendarContext.Provider>
+      </LocaleContext.Provider>
     </CalendarErrorBoundary>
   );
 });

@@ -70,6 +70,11 @@ support that actually works.
 
 ### Added
 
+- **`locale` prop** (a date-fns locale, e.g. `fr` from `date-fns/locale`):
+  month and weekday names, AM/PM and date text across the calendar views,
+  toolbar, mini calendar, request queue, importers and the dispatch board
+  follow it. Defaults to English. Form values and CSV export keep their
+  numeric formats. Interface strings (button labels etc.) are still English.
 - **Host-controlled settings.** New `config` prop: pass the owner settings
   (theme, enabled views, labels, categories, team, …) from your own store;
   settings-panel edits arrive via `onConfigSave` and apply when you pass the

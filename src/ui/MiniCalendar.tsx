@@ -1,9 +1,6 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import {
-  startOfMonth, endOfMonth, startOfWeek, endOfWeek,
-  eachDayOfInterval, isSameMonth, isSameDay, isToday,
-  addMonths, subMonths, format,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isToday, addMonths, subMonths } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import type { Day } from 'date-fns';
 import { ChevronLeft, ChevronRight } from './icons';
 import cls from './MiniCalendar.module.css';
@@ -25,6 +22,7 @@ export default function MiniCalendar({
   weekStartDay = 0,
   eventDates = [],
 }: MiniCalendarProps) {
+  const format = useDateFormat();
   const [viewMonth, setViewMonth] = useState(() => new Date(currentDate.getFullYear(), currentDate.getMonth(), 1));
 
   // Keep the visible month in sync when the host navigates the main calendar

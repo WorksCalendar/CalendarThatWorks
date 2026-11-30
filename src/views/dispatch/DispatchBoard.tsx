@@ -20,6 +20,7 @@ import { deriveConflicts } from './deriveConflicts';
 import { DatePickerDropdown } from '../../ui/DatePickerDropdown';
 import type { MapLayer } from './types';
 import type { NormalizedEvent } from 'works-calendar-engine';
+import { useLocaleTag } from '../../core/locale';
 
 export interface DispatchAssetEntry {
   readonly id: string;
@@ -60,6 +61,7 @@ export function DispatchBoard({
   events, assets = [], initialDate, currentDate, onCurrentDateChange, viewSwitcher,
   getRouteWaypoints,
 }: DispatchBoardProps) {
+  const localeTag = useLocaleTag();
   const [uncontrolledDate, setUncontrolledDate] = useState<Date>(() => {
     if (currentDate) return currentDate;
     if (initialDate) return initialDate;
@@ -154,7 +156,7 @@ export function DispatchBoard({
           {viewSwitcher}
           <DatePickerDropdown
             currentDate={selectedDate}
-            label={selectedDate.toLocaleDateString('en-US', {
+            label={selectedDate.toLocaleDateString(localeTag, {
               month: 'short',
               day: 'numeric',
               year: 'numeric',

@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Slider } from './Slider';
 import type { DispatchAsset, DispatchSegment } from './types';
+import { useLocaleTag } from '../../core/locale';
 
 interface Props {
   readonly selectedDate: Date;
@@ -38,6 +39,7 @@ export function TimeSlider({
   windowOrigin,
   windowDays = 14,
 }: Props) {
+  const localeTag = useLocaleTag();
   // Anchor the window once and only re-anchor when the consumer overrides
   // it explicitly OR the current selection scrubs outside the visible
   // range. Recomputing origin on every selectedDate change made the
@@ -93,7 +95,7 @@ export function TimeSlider({
         return {
           index: i,
           date: d,
-          label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+          label: d.toLocaleDateString(localeTag, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
           isToday: i === todayIndex,
         };
       }),
@@ -154,7 +156,7 @@ export function TimeSlider({
             className="flex-1"
           />
           <span className="text-[10px] font-bold text-[#3d2b1f] w-16 text-right">
-            {selectedDate.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true, timeZone: 'UTC' })}
+            {selectedDate.toLocaleTimeString(localeTag, { hour: 'numeric', hour12: true, timeZone: 'UTC' })}
           </span>
         </div>
 
@@ -206,7 +208,7 @@ export function TimeSlider({
                 const upcoming = segments.find((s) => s.from.time.getTime() > tSel);
                 const last = segments[segments.length - 1];
                 const fmtTime = (d: Date) =>
-                  d.toLocaleString('en-US', {
+                  d.toLocaleString(localeTag, {
                     month: 'short',
                     day: 'numeric',
                     hour: 'numeric',
@@ -273,7 +275,7 @@ export function TimeSlider({
                     {d.date.getUTCDate()}
                   </div>
                   <div className="text-[7px] uppercase tracking-wide text-[#7a6e5b]">
-                    {d.date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}
+                    {d.date.toLocaleDateString(localeTag, { weekday: 'short', timeZone: 'UTC' })}
                   </div>
                 </div>
               ))}
@@ -337,7 +339,7 @@ export function TimeSlider({
                     seg.from.time.getTime() <= selectedDate.getTime() &&
                     selectedDate.getTime() < seg.to.time.getTime();
                   const fmt = (d: Date) =>
-                    d.toLocaleString('en-US', {
+                    d.toLocaleString(localeTag, {
                       month: 'short',
                       day: 'numeric',
                       hour: 'numeric',
