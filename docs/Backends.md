@@ -6,7 +6,7 @@ to `useSyncedCalendar` — the hook handles optimistic updates, conflict
 resolution, retry logic, and (optionally) live subscriptions.
 
 ```ts
-import { useSyncedCalendar } from 'works-calendar';
+import { useSyncedCalendar } from 'works-calendar/adapters';
 
 const { events, createEvent, updateEvent, deleteEvent } = useSyncedCalendar({
   adapter,
@@ -41,7 +41,7 @@ starting point — also the right client-side counterpart for the
 [Next.js handler](#nextjs-prisma--drizzle).
 
 ```ts
-import { RestAdapter } from 'works-calendar/api/v1/adapters';
+import { RestAdapter } from 'works-calendar/adapters';
 
 const adapter = new RestAdapter({
   baseUrl: '/api/events',
@@ -76,7 +76,7 @@ Reads and writes via the Supabase Data API and subscribes to
 
 ```ts
 import { createClient } from '@supabase/supabase-js';
-import { SupabaseAdapter } from 'works-calendar/api/v1/adapters';
+import { SupabaseAdapter } from 'works-calendar/adapters';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -115,7 +115,7 @@ import { initializeApp }                          from 'firebase/app';
 import { getFirestore, collection, query, where,
          orderBy, getDocs, addDoc, updateDoc,
          deleteDoc, doc, onSnapshot }             from 'firebase/firestore';
-import { FirebaseAdapter } from 'works-calendar/api/v1/adapters';
+import { FirebaseAdapter } from 'works-calendar/adapters';
 
 const app = initializeApp({ projectId: 'my-project', /* ... */ });
 const db  = getFirestore(app);
@@ -166,7 +166,7 @@ official JS SDK. Subscribes to live changes via Server-Sent Events.
 
 ```ts
 import PocketBase from 'pocketbase';
-import { PocketBaseAdapter } from 'works-calendar/api/v1/adapters';
+import { PocketBaseAdapter } from 'works-calendar/adapters';
 
 const pb = new PocketBase('https://myapp.pockethost.io');
 await pb.collection('users').authWithPassword(email, password);
@@ -202,7 +202,7 @@ Use `createNextHandler` on the server to expose a REST endpoint, then point
 **`app/api/events/[...slug]/route.ts`**
 
 ```ts
-import { createNextHandler } from 'works-calendar/api/v1/server';
+import { createNextHandler } from 'works-calendar/adapters';
 import { getServerSession }  from 'next-auth';
 import { prisma }            from '@/lib/prisma';
 
@@ -239,7 +239,7 @@ export { GET, POST, PATCH, DELETE };
 **Client**
 
 ```ts
-import { RestAdapter } from 'works-calendar/api/v1/adapters';
+import { RestAdapter } from 'works-calendar/adapters';
 
 const adapter = new RestAdapter({ baseUrl: '/api/events' });
 ```
@@ -247,7 +247,7 @@ const adapter = new RestAdapter({ baseUrl: '/api/events' });
 **With Drizzle ORM**
 
 ```ts
-import { createNextHandler } from 'works-calendar/api/v1/server';
+import { createNextHandler } from 'works-calendar/adapters';
 import { db }                from '@/lib/db';
 import { events }            from '@/lib/schema';
 import { and, gte, lt, eq } from 'drizzle-orm';
@@ -282,8 +282,8 @@ export { GET, POST, PATCH, DELETE };
 Implement the `CalendarAdapter` interface — only `loadRange` is required:
 
 ```ts
-import type { CalendarAdapter, AdapterChangeCallback } from 'works-calendar/api/v1/adapters';
-import type { CalendarEventV1 } from 'works-calendar/api/v1';
+import type { CalendarAdapter, AdapterChangeCallback } from 'works-calendar/adapters';
+import type { CalendarEventV1 } from 'works-calendar';
 
 export class MyAdapter implements CalendarAdapter {
   async loadRange(start: Date, end: Date, signal?: AbortSignal): Promise<CalendarEventV1[]> {

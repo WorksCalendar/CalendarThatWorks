@@ -1,10 +1,8 @@
 /**
  * CalendarEngine — public API v1 barrel.
  *
- * Import engine types, helpers, adapters, and the engine class from here
- * rather than from internal engine paths.  This is the versioned stability
- * boundary — internal paths may change across minor versions; this barrel
- * will not.
+ * The versioned event schema, converters and engine helpers. Re-exported
+ * from the package root; adapters and sync are in `works-calendar/adapters`.
  *
  * @example
  *   import {
@@ -12,7 +10,7 @@
  *     eventV1ToEngine, engineToV1,
  *     SyncMetadata, CalendarEventV1,
  *     serializeEvent, deserializeEvent,
- *   } from 'works-calendar/api/v1';
+ *   } from 'works-calendar';
  */
 
 // ── Schema types + helpers ────────────────────────────────────────────────────
@@ -95,44 +93,5 @@ export type {
   Unsubscribe,
 } from 'works-calendar-engine';
 
-// ── Integration adapters ──────────────────────────────────────────────────────
-// Individual adapters can also be imported from 'works-calendar/api/v1/adapters'.
-export type {
-  CalendarAdapter,
-  AdapterChange,
-  AdapterChangeCallback,
-  AdapterUnsubscribe,
-  AdapterStatus,
-} from './adapters/CalendarAdapter';
-
-export { RestAdapter }      from './adapters/RestAdapter';
-export type { RestAdapterOptions }      from './adapters/RestAdapter';
-
-export { SupabaseAdapter }  from './adapters/SupabaseAdapter';
-export type { SupabaseAdapterOptions }  from './adapters/SupabaseAdapter';
-
-export { ICSAdapter, serializeToICS } from './adapters/ICSAdapter';
-export type { ICSAdapterOptions }  from './adapters/ICSAdapter';
-
-export { WebSocketAdapter } from './adapters/WebSocketAdapter';
-export type { WebSocketAdapterOptions } from './adapters/WebSocketAdapter';
-
-export { FirebaseAdapter }   from './adapters/FirebaseAdapter';
-export type { FirebaseAdapterOptions }   from './adapters/FirebaseAdapter';
-
-export { PocketBaseAdapter } from './adapters/PocketBaseAdapter';
-export type { PocketBaseAdapterOptions } from './adapters/PocketBaseAdapter';
-
-// ── Sync infrastructure ───────────────────────────────────────────────────────
-// Full primitives are also available from 'works-calendar/api/v1/sync'.
-export { SyncQueue, SyncManager, clientWins, serverWins, latestWins, manualResolve, resolverFor, ConflictError } from './sync/index';
-export type {
-  SyncStatus,
-  QueuedOperation,
-  ConflictStrategy,
-  ConflictResolver,
-  SyncManagerOptions,
-  SyncState,
-  SyncStateListener,
-  SyncUnsubscribe,
-} from './sync/index';
+// Backend adapters and sync live in the `works-calendar/adapters` entry
+// (src/entries/adapters.ts).

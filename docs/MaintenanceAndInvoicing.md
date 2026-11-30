@@ -30,7 +30,7 @@ Built with these operators in mind:
 Billing meta lives on the event:
 
 ```ts
-import type { BillableMeta } from 'works-calendar';
+import type { BillableMeta } from 'works-calendar/resources';
 
 const event = {
   title: 'ABC Logistics — transit',
@@ -54,7 +54,7 @@ const event = {
 Maintenance rules are owned by the consumer:
 
 ```ts
-import type { MaintenanceRule } from 'works-calendar';
+import type { MaintenanceRule } from 'works-calendar/resources';
 
 const oilChange: MaintenanceRule = {
   id: 'oil-10k',
@@ -80,7 +80,7 @@ event.meta.maintenance = {
 
 ## Pure helpers
 
-All in `import { computeDueStatus, projectNextDue, completeMaintenance } from 'works-calendar'`.
+All in `import { computeDueStatus, projectNextDue, completeMaintenance } from 'works-calendar/resources'`.
 
 ```ts
 const due = computeDueStatus(
@@ -122,8 +122,10 @@ The library exposes a `renderAssetBadges` slot on `WorksCalendar` /
 ```tsx
 import {
   WorksCalendar,
-  AssetMaintenanceBadges,
 } from 'works-calendar';
+import {
+  AssetMaintenanceBadges,
+} from 'works-calendar/resources';
 
 <WorksCalendar
   events={events}
@@ -195,7 +197,7 @@ falls back to a `.csv` download when it isn't. Both paths use the same
 column layout derived from the event's fields plus any `meta.*` keys.
 
 ```ts
-import { exportToExcel } from 'works-calendar';
+import { exportToExcel } from 'works-calendar/xlsx';
 
 // Minimum call — triggers a browser download of "calendar-events.xlsx".
 await exportToExcel(normalizedEvents);
@@ -237,7 +239,7 @@ import {
   toMaintenanceLog,
   maintenanceLogToCSV,
   downloadMaintenanceLogCSV,
-} from 'works-calendar';
+} from 'works-calendar/resources';
 
 // 1. Pure transform — for sending to a webhook, a custom backend, etc.
 const items = toInvoiceLineItems(events, { onlyBillable: true });

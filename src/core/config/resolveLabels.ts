@@ -23,7 +23,7 @@
  *
  * Pure / sync. Returns a new object so callers can mutate freely.
  */
-import { PROFILE_PRESETS, type ProfileId } from './profilePresets';
+import { PROFILE_LABELS } from './profileLabels';
 
 /**
  * The keys the label layer guarantees. Hosts may add their own custom
@@ -77,8 +77,8 @@ function pluralize(word: string): string {
 
 function presetLabels(profile: unknown): Partial<Record<string, string>> {
   if (typeof profile !== 'string') return {};
-  const preset = PROFILE_PRESETS[profile as ProfileId];
-  return preset?.config.labels ?? {};
+  if (!Object.prototype.hasOwnProperty.call(PROFILE_LABELS, profile)) return {};
+  return PROFILE_LABELS[profile as keyof typeof PROFILE_LABELS];
 }
 
 export function resolveLabels(

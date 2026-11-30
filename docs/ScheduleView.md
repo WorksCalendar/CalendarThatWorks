@@ -185,7 +185,7 @@ interface MissionHoverCardProps {
 Returns `true` when the aircraft satisfies the mission's minimum hours remaining and all required capabilities.
 
 ```ts
-import { meetsAircraftReqs } from 'works-calendar';
+import { meetsAircraftReqs } from 'works-calendar/dispatch';
 
 // Pre-filter the fleet before showing candidates
 const eligible = fleet.filter(ac => meetsAircraftReqs(ac, mission));
@@ -196,7 +196,7 @@ const eligible = fleet.filter(ac => meetsAircraftReqs(ac, mission));
 Returns `true` when every required pilot, medical, and aircraft slot is filled with a valid assignment.
 
 ```ts
-import { allRequirementsMet } from 'works-calendar';
+import { allRequirementsMet } from 'works-calendar/dispatch';
 
 if (allRequirementsMet(assignments, mission, fleet)) {
   enableDispatchButton();
@@ -208,7 +208,8 @@ if (allRequirementsMet(assignments, mission, fleet)) {
 Wire `MissionHoverCard` into `<WorksCalendar>` using the `renderHoverCard` prop:
 
 ```tsx
-import { WorksCalendar, MissionHoverCard, allRequirementsMet } from 'works-calendar';
+import { WorksCalendar } from 'works-calendar';
+import { MissionHoverCard, allRequirementsMet } from 'works-calendar/dispatch';
 import type { MissionAssignments } from 'works-calendar';
 import { useState } from 'react';
 

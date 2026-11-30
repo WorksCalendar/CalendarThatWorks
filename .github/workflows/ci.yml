@@ -28,6 +28,7 @@ jobs:
       - run: npm run lint -- --max-warnings=0
       - run: npm test
       - run: npm run build
+      - run: npm run size -- --check
 
   # Real-browser smoke test against the demo. PRs only; the package-shape
   # check (attw) runs at publish time via prepublishOnly.

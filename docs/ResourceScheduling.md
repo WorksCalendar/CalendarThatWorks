@@ -131,7 +131,7 @@ import {
   clearPools,
   poolStorageKey,
   type ResourcePool,
-} from 'works-calendar';
+} from 'works-calendar/resources';
 ```
 
 ### WorksCalendar props

@@ -16,7 +16,7 @@ the JSON output.
 ## Mounting
 
 ```tsx
-import { ConfigWizard } from 'works-calendar';
+import { ConfigWizard } from 'works-calendar/setup';
 import { useState } from 'react';
 
 function OnboardingButton() {

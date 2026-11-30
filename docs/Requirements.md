@@ -27,7 +27,7 @@ of "this event needs a driver and a truck."
 ## Evaluating an event
 
 ```ts
-import { evaluateRequirements } from 'works-calendar';
+import { evaluateRequirements } from 'works-calendar/resources';
 
 const result = evaluateRequirements({
   event,                    // Pick<EngineEvent, 'id' | 'category'>
@@ -162,7 +162,7 @@ standard `ValidationResult` shape, making it drop-in compatible with
 conflict rule results and the `ConflictModal` gate.
 
 ```ts
-import { gateEventRequirements } from 'works-calendar';
+import { gateEventRequirements } from 'works-calendar/resources';
 
 const gate = gateEventRequirements({
   event,
@@ -212,7 +212,7 @@ validator, or any custom gating middleware.
 import {
   evaluateRequirements,
   gateEventRequirements,
-} from 'works-calendar';
+} from 'works-calendar/resources';
 
 // --- Data setup ---
 const event = { id: 'e1', category: 'load' };

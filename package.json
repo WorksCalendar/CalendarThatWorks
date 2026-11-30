@@ -4,12 +4,32 @@
   "description": "Drop-in embeddable React calendar with filtering, scheduling workflows, themes, and external-form support.",
   "license": "MIT",
   "type": "module",
-  "module": "./dist/works-calendar.es.js",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/works-calendar.es.js"
+      "import": "./dist/index.js"
+    },
+    "./adapters": {
+      "types": "./dist/adapters.d.ts",
+      "import": "./dist/adapters.js"
+    },
+    "./workflow": {
+      "types": "./dist/workflow.d.ts",
+      "import": "./dist/workflow.js"
+    },
+    "./resources": {
+      "types": "./dist/resources.d.ts",
+      "import": "./dist/resources.js"
+    },
+    "./dispatch": {
+      "types": "./dist/dispatch.d.ts",
+      "import": "./dist/dispatch.js"
+    },
+    "./setup": {
+      "types": "./dist/setup.d.ts",
+      "import": "./dist/setup.js"
     },
     "./xlsx": {
       "types": "./dist/xlsx.d.ts",
@@ -73,7 +93,7 @@
     },
     "./themes": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/works-calendar.es.js"
+      "import": "./dist/index.js"
     },
     "./dist/*": "./dist/*"
   },
@@ -110,9 +130,10 @@
     "type-check:watch": "tsc --noEmit --project tsconfig.build.json --watch",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "package:check": "attw --pack . --profile esm-only --entrypoints . ./xlsx ./themes",
+    "package:check": "attw --pack . --profile esm-only --entrypoints . ./adapters ./workflow ./resources ./dispatch ./setup ./xlsx ./themes",
     "check": "npm run type-check && npm run lint && npm run test",
-    "prepublishOnly": "npm run build && npm run package:check"
+    "prepublishOnly": "npm run build && npm run package:check",
+    "size": "node scripts/size-check.mjs"
   },
   "peerDependencies": {
     "exceljs": "^4.4.0",

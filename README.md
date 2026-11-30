@@ -40,7 +40,7 @@ WorksCalendar ships starter profiles so the same engine fits multiple industries
 Apply a profile via the setup wizard's "What are you scheduling?" step or programmatically:
 
 ```ts
-import { applyProfilePreset } from 'works-calendar';
+import { applyProfilePreset } from 'works-calendar/setup';
 
 const config = applyProfilePreset('air_medical');
 // config.labels.resource === 'Aircraft'
@@ -275,55 +275,20 @@ are filtered out so a typo can't shadow the chrome.
 `<RightPanelSection title="…">` so theme tokens + section dividers
 match the stock content above.
 
-## Optional view plugins
+## Entry points
 
-Some views are shipped behind optional peer dependencies so the core bundle
-stays slim. They are auto-detected at runtime — install the peers and the view
-renders; skip them and a graceful install hint is shown instead.
+The root import is the calendar plus general-purpose helpers. Domain
+features are separate entries, so apps only ship what they import:
 
-### Map view
-
-Plot events with coordinates on a MapLibre basemap.
-
-```bash
-npm install maplibre-gl react-map-gl
-```
-
-```jsx
-import { WorksCalendar } from 'works-calendar';
-
-const events = [
-  {
-    id: 'kphx-1',
-    title: 'Phoenix arrival',
-    start: new Date(),
-    meta: { coords: { lat: 33.43, lon: -112.01 } },
-  },
-];
-
-<WorksCalendar events={events} initialView="map" />;
-```
-
-Coordinates are read from `event.meta.coords` (`{ lat, lon }`, matching the
-`LocationData` shape) — `event.meta.lat` + `event.meta.lon`/`meta.lng` is also
-accepted as a loose convenience form. Marker color resolves through the same
-`colorRules` as every other view.
-
-`MapView` is also exported standalone for custom layouts:
-
-```jsx
-import { MapView } from 'works-calendar';
-
-<MapView
-  events={events}
-  onEventClick={ev => console.log(ev)}
-  mapStyle="https://api.maptiler.com/maps/streets/style.json?key=YOUR_KEY"
-/>;
-```
-
-The default `mapStyle` is MapLibre's free demo tile server — fine for local
-development; production hosts should pass their own style URL (MapTiler,
-Stadia, Protomaps, self-hosted, …).
+| Import from                | For                                                         |
+| -------------------------- | ----------------------------------------------------------- |
+| `works-calendar`           | `WorksCalendar`, events, filters, saved views, themes, ICS/CSV |
+| `works-calendar/adapters`  | REST / Supabase / Firebase / PocketBase / WebSocket / ICS adapters, sync, `createNextHandler` |
+| `works-calendar/workflow`  | Approvals, workflow DSL, notification channels, event bus   |
+| `works-calendar/resources` | Resource pools, requirements, booking holds, maintenance, invoicing |
+| `works-calendar/dispatch`  | Mission cards, travel-time modelling, geo conflict rules    |
+| `works-calendar/setup`     | Setup wizard and industry profile presets                   |
+| `works-calendar/xlsx`      | Excel export (install `exceljs`)                            |
 
 ## Release & project status
 

@@ -138,7 +138,7 @@ Each provider guide is ~20 minutes the first time: register an app, pick a scope
 Perfect for pulling in a school calendar, sports schedule, or public holidays.
 
 ```jsx
-import { ICSAdapter } from 'works-calendar/api/v1/adapters/ICSAdapter';
+import { ICSAdapter } from 'works-calendar/adapters';
 const adapter = new ICSAdapter({ url: 'https://example.com/holidays.ics' });
 ```
 

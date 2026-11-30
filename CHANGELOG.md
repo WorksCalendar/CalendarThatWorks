@@ -7,7 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Targeting 3.0.0 — fewer dependencies, a narrower root API, and React 19
+support that actually works.
+
+### Breaking
+
+- **Domain APIs moved to entry points.** The root export is now the calendar
+  and general-purpose helpers. Update imports as follows (names unchanged):
+  - `works-calendar/adapters` — `RestAdapter`, `SupabaseAdapter`,
+    `ICSAdapter`, `WebSocketAdapter`, `FirebaseAdapter`, `PocketBaseAdapter`,
+    `CalendarAdapter` types, `SyncManager`, `SyncQueue` and the conflict
+    resolvers.
+  - `works-calendar/workflow` — approvals (`transitionApproval`, …), the
+    workflow DSL (`advanceWorkflow`, `validateWorkflow`, `WORKFLOW_TEMPLATES`,
+    …), notification channels, `useWorkflowTicker`, `EventBus`,
+    `verifyAuditChain` / `appendAuditEntry`.
+  - `works-calendar/resources` — resource pools (store, query DSL, location
+    adapters, `PoolBuilder` and friends), requirements
+    (`evaluateRequirements`, `gateEventRequirements`), booking holds,
+    maintenance (`computeDueStatus`, badges, `MaintenanceSection`, log
+    export) and invoicing exports.
+  - `works-calendar/dispatch` — `MissionHoverCard`, travel profiles and
+    `estimateTravelMinutes`, `evaluateTravelFeasibility`,
+    `evaluateGeoConflicts`.
+  - `works-calendar/setup` — `ConfigWizard`, `PROFILE_PRESETS`,
+    `applyProfilePreset`, sample data, `DEFAULT_CATEGORIES`.
+- **`supabaseUrl` / `supabaseKey` props replaced by `supabaseClient`.** Pass
+  `createClient(url, key)` yourself; the library no longer imports
+  `@supabase/supabase-js`.
+- **Fewer peer dependencies.** `lucide-react`, `date-fns` and
+  `@supabase/supabase-js` are no longer peers; only `react`, `react-dom` and
+  the optional `exceljs` remain.
+
+### Fixed
+
+- **React 19.** The build bundled React 18's `react/jsx-runtime`, so the
+  calendar crashed under React 19 (`Cannot read properties of undefined
+  (reading 'ReactCurrentOwner')`). All dependencies are now external.
+- **Tree-shaking.** The library shipped as one large module, so importing
+  any single helper pulled in the whole calendar (~224 KB gzip). It now
+  ships one module per source file; e.g. importing only `parseICS` costs
+  ~2 KB.
+- **Host page styles.** Opening the Dispatch or Planner view injected
+  Tailwind's global reset and `:root` variables (`--primary`, …) into the
+  host page. Their styles are now scoped to those views.
+- Resolving labels for a config whose `profile` was a built-in object key
+  (e.g. `"toString"`) threw a TypeError.
+
+### Removed
+
+- Dependencies `@radix-ui/react-slider`, `class-variance-authority`, `clsx`,
+  `fuse.js` and `tailwind-merge`, and the Tailwind/PostCSS toolchain.
+
 ### Added
+
+- `createNextHandler` (server-side REST endpoint for `RestAdapter`) and
+  `useSyncedCalendar` are exported from `works-calendar/adapters`. Both were
+  documented but not reachable from the package.
+- `LocationData` / `LocationProvider` types are exported from the root.
 
 - Added classic, compact, and operations layout presets and composable toolbar,
   quick-action, context panel, and event-content slots.

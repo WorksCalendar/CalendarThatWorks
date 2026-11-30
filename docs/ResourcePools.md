@@ -49,7 +49,7 @@ commit so the rotation survives a reload.
 
 ```tsx
 import { WorksCalendar } from 'works-calendar';
-import { loadPools, savePools } from 'works-calendar';
+import { loadPools, savePools } from 'works-calendar/resources';
 
 const CALENDAR_ID = 'fleet-ops';
 
@@ -181,7 +181,7 @@ round-trips the pool list. It's deliberately small — swap it out for
 your own adapter if you need server-backed persistence.
 
 ```ts
-import { loadPools, savePools, clearPools } from 'works-calendar';
+import { loadPools, savePools, clearPools } from 'works-calendar/resources';
 
 savePools('calendar-1', pools);
 const restored = loadPools('calendar-1');
@@ -199,7 +199,7 @@ need the count — e.g. to log "lost the cursor on N pools after the
 schema change" — call `loadPoolsDetailed` instead:
 
 ```ts
-import { loadPoolsDetailed } from 'works-calendar';
+import { loadPoolsDetailed } from 'works-calendar/resources';
 
 const { pools, dropped, storageError } = loadPoolsDetailed('calendar-1');
 if (dropped > 0) console.warn(`Dropped ${dropped} pool(s) on load`);
@@ -288,7 +288,7 @@ preview matches before saving a pool — useful for the "live preview"
 panel in a pool builder UI.
 
 ```ts
-import { evaluateQuery } from 'works-calendar';
+import { evaluateQuery } from 'works-calendar/resources';
 
 const { matched, excluded } = evaluateQuery(query, resources);
 console.log(`Matches ${matched.length} resources, excludes ${excluded.length}`);
@@ -349,7 +349,7 @@ import {
   attachLocations,
   createStaticLocationAdapter,
   createMetaPathLocationAdapter,
-} from 'works-calendar';
+} from 'works-calendar/resources';
 
 const located = attachLocations(resources, [
   // Manual / config-driven coordinates win first.
@@ -416,7 +416,7 @@ Query / Hybrid), a plain-English clause list ("refrigerated · within
 counter when a `resources` registry is provided.
 
 ```tsx
-import { PoolCard } from 'works-calendar';
+import { PoolCard } from 'works-calendar/resources';
 
 <PoolCard
   pool={pool}
@@ -445,7 +445,7 @@ A live "Matches N · M excluded" preview tracks the draft as the user
 types, using `evaluateQuery` against the live registry.
 
 ```tsx
-import { PoolBuilder } from 'works-calendar';
+import { PoolBuilder } from 'works-calendar/resources';
 
 <PoolBuilder
   pool={editing}                             // null to create a new one
@@ -509,7 +509,7 @@ exports too:
   for fixed-point `within`, etc.).
 
 ```tsx
-import { AdvancedRulesEditor } from 'works-calendar';
+import { AdvancedRulesEditor } from 'works-calendar/resources';
 
 <AdvancedRulesEditor
   clauses={query.op === 'and' ? query.clauses : [query]}
@@ -528,7 +528,7 @@ path inputs render an HTML5 `<datalist>` with every dotted path
 the registry exposes (top-level fields plus `meta.<dot.path>`):
 
 ```tsx
-import { derivePathSuggestions } from 'works-calendar';
+import { derivePathSuggestions } from 'works-calendar/resources';
 
 <AdvancedRulesEditor
   clauses={preserved}
@@ -563,7 +563,7 @@ surfaces (audit log entries, plain text emails, command-palette
 hints) without re-rendering a component.
 
 ```ts
-import { summarizePool } from 'works-calendar';
+import { summarizePool } from 'works-calendar/resources';
 
 const { headline, clauseLabels } = summarizePool(pool);
 // → "Query pool · refrigerated · within 50 mi of event"
@@ -577,8 +577,8 @@ may be intentionally forward-looking — but surfacing unknown paths
 early prevents silent typo-driven pool misses.
 
 ```ts
-import { validateClausePaths } from 'works-calendar';
-import type { ValidateClausePathsResult, ClausePathIssue } from 'works-calendar';
+import { validateClausePaths } from 'works-calendar/resources';
+import type { ValidateClausePathsResult, ClausePathIssue } from 'works-calendar/resources';
 
 const result: ValidateClausePathsResult = validateClausePaths(pool.query!, resources);
 

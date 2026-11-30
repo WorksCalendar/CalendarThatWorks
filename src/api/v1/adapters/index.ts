@@ -3,8 +3,8 @@
  *
  * Import adapters from here:
  *   import { RestAdapter, SupabaseAdapter, ICSAdapter, WebSocketAdapter,
- *            FirebaseAdapter, PocketBaseAdapter } from 'works-calendar/api/v1/adapters';
- *   import type { CalendarAdapter, AdapterChange } from 'works-calendar/api/v1/adapters';
+ *            FirebaseAdapter, PocketBaseAdapter } from 'works-calendar/adapters';
+ *   import type { CalendarAdapter, AdapterChange } from 'works-calendar/adapters';
  */
 export type {
   CalendarAdapter,
