@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
+// Date-sensitive tests assume UTC. Set here (before workers start) so
+// `npm test` behaves the same on every machine without cross-env.
+process.env.TZ = 'UTC';
+
 export default defineConfig({
   plugins: [react()],
   test: {

@@ -1,9 +1,16 @@
 name: CI
 
+# Pushes to main and pull requests only. Branch pushes used to run as well,
+# so every PR commit ran CI twice.
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
+
+# A newer push to the same branch/PR cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -16,25 +23,16 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run lint -- --max-warnings=0
+      - run: npm test
+      - run: npm run build
 
-      - name: Type check
-        run: npm run type-check
-
-      - name: Lint (no-explicit-any enforced)
-        run: npm run lint -- --max-warnings=0
-
-      - name: Unit tests
-        run: npm test
-
-      - name: Build library
-        run: npm run build
-
-      - name: Package check (attw)
-        run: npm run package:check
-
+  # Real-browser smoke test against the demo. PRs only; the package-shape
+  # check (attw) runs at publish time via prepublishOnly.
   e2e:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,17 +42,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install chromium --with-deps
-
-      - name: Run e2e tests
-        run: npx playwright test
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      - run: npx playwright test
 
       - name: Upload test report
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
