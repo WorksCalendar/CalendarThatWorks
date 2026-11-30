@@ -145,17 +145,15 @@ For the full prop list see the [Setup guide](./docs/Setup.md) or the TypeScript 
 
 ### Supabase connector
 
-Pass your Supabase credentials and events are loaded and persisted automatically — no custom `fetchEvents` needed:
+Pass a Supabase client you create and events are loaded from `supabaseTable` and kept in sync via Realtime. The calendar only reads; persist edits yourself in `onEventSave` / `onEventDelete`.
 
 ```jsx
-<WorksCalendar
-  supabaseUrl={import.meta.env.VITE_SUPABASE_URL}
-  supabaseKey={import.meta.env.VITE_SUPABASE_KEY}
-  supabaseTable="events"
-/>
-```
+import { createClient } from '@supabase/supabase-js';
 
-Requires `npm install @supabase/supabase-js`.
+const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY);
+
+<WorksCalendar supabaseClient={supabase} supabaseTable="events" />
+```
 
 ### Custom backend
 

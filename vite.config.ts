@@ -2,8 +2,17 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
-import { readdirSync, mkdirSync, copyFileSync, statSync } from 'fs';
+import { readdirSync, mkdirSync, copyFileSync, statSync, readFileSync } from 'fs';
 import { join } from 'path';
+
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as {
+  dependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
+const externalPackages = [
+  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.peerDependencies ?? {}),
+];
 
 /** Recursively copy all .css files from src to dest, preserving subdirectory structure. */
 function copyCssRecursive(src: string, dest: string) {
@@ -56,12 +65,11 @@ export default defineConfig({
         entryName === 'index' ? 'works-calendar.es.js' : `${entryName}.js`,
     },
     rollupOptions: {
-      external: [
-        'react', 'react-dom', '@supabase/supabase-js',
-        'maplibre-gl', 'maplibre-gl/dist/maplibre-gl.css',
-        'react-map-gl', 'react-map-gl/maplibre',
-        'exceljs', 'date-fns', 'lucide-react',
-      ],
+      // Every runtime dependency and peer — including subpaths such as
+      // `react/jsx-runtime` — stays external. Bundling a copy of React's
+      // jsx-runtime breaks consumers on a different React major (React 19
+      // rejects elements created by React 18's runtime).
+      external: (id) => externalPackages.some((pkg) => id === pkg || id.startsWith(`${pkg}/`)),
       output: {
         assetFileNames: (info) => info.name === 'works-calendar.css' ? 'style.css' : (info.name ?? '[name][extname]'),
       },

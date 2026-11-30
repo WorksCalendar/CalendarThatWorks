@@ -95,8 +95,7 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
     enableApprovalFlowsTab: _enableApprovalFlowsTab = true,
 
     // ── Supabase realtime ──
-    supabaseUrl,
-    supabaseKey,
+    supabaseClient,
     supabaseTable,
     supabaseFilter,
 
@@ -242,7 +241,7 @@ const WorksCalendarImpl = forwardRef<CalendarApi, WorksCalendarProps>(function W
   } = useCalendarDataPipeline({
     cal, ownerCfg, weekStartDay,
     rawEvents, fetchEvents, icalFeeds: mergedIcalFeeds, calendarId,
-    supabaseUrl, supabaseKey, supabaseTable, supabaseFilter,
+    supabaseClient, supabaseTable, supabaseFilter,
     rawPools, businessHours, blockedWindows, onPoolsChange,
     configuredEmployees, effectiveAssets, selectedBaseIds,
     assetRequestCategories, categoriesConfig, schema, activeSort, initialView,

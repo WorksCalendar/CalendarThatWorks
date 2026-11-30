@@ -8,6 +8,7 @@ import type { LocationData, LocationProvider } from './types/assets';
 import type { ViewId } from './core/viewScope';
 import type { CalendarViewEvent } from './types/ui';
 import type { WorksCalendarEvent } from './types/events';
+import type { SupabaseRealtimeClientLike } from './hooks/useRealtimeEvents';
 import type { DispatchMissionCandidate, DispatchMissionReadiness } from './views/DispatchView';
 import type { ResourcePool } from 'works-calendar-engine';
 import type { CascadeConfig } from './ui/CascadePanel';
@@ -247,8 +248,12 @@ export type WorksCalendarProps = {
   onDateSelect?: (start: Date, end: Date, resourceId?: string) => void;
   onViewChange?: (view: CalendarView) => void;
   enableApprovalFlowsTab?: boolean;
-  supabaseUrl?: string;
-  supabaseKey?: string;
+  /**
+   * A Supabase client you create (`createClient(url, anonKey)`), used for
+   * realtime event updates on `supabaseTable`. The calendar never imports
+   * `@supabase/supabase-js` itself. Enable Row-Level Security on the table.
+   */
+  supabaseClient?: SupabaseRealtimeClientLike;
   supabaseTable?: string;
   supabaseFilter?: string;
   role?: CalendarRole;

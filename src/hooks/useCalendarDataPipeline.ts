@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFetchEvents } from './useFetchEvents';
 import { useSourceStore } from './useSourceStore';
 import { useSourceAggregator } from './useSourceAggregator';
@@ -31,8 +31,7 @@ export interface UseCalendarDataPipelineInput {
   fetchEvents: WorksCalendarProps['fetchEvents'];
   icalFeeds: WorksCalendarProps['icalFeeds'];
   calendarId: string;
-  supabaseUrl: string | undefined;
-  supabaseKey: string | undefined;
+  supabaseClient: SupabaseRealtimeClientLike | undefined;
   supabaseTable: string | undefined;
   supabaseFilter: string | undefined;
   rawPools: WorksCalendarProps['pools'];
@@ -89,7 +88,7 @@ export function resolveActiveView({
 export function useCalendarDataPipeline({
   cal, ownerCfg, weekStartDay,
   rawEvents, fetchEvents, icalFeeds, calendarId,
-  supabaseUrl, supabaseKey, supabaseTable, supabaseFilter,
+  supabaseClient, supabaseTable, supabaseFilter,
   rawPools, businessHours, blockedWindows, onPoolsChange,
   configuredEmployees, effectiveAssets, selectedBaseIds,
   assetRequestCategories, categoriesConfig, schema, activeSort, initialView,
@@ -110,19 +109,8 @@ export function useCalendarDataPipeline({
     sourceStore: sourceStore as unknown as Parameters<typeof useSourceAggregator>[0]['sourceStore'],
   });
 
-  const [supabaseClient, setSupabaseClient] = useState<SupabaseRealtimeClientLike | null>(null);
-  useEffect(() => {
-    if (!supabaseUrl || !supabaseKey) return;
-    if (!supabaseUrl.includes('localhost')) {
-      console.warn('[WorksCalendar] Supabase anon key is public. Ensure Row-Level Security (RLS) is enabled on ALL tables accessed by this calendar.');
-    }
-    import('@supabase/supabase-js')
-      .then(({ createClient }) => setSupabaseClient(createClient(supabaseUrl, supabaseKey) as unknown as SupabaseRealtimeClientLike))
-      .catch(() => console.warn('[WorksCalendar] @supabase/supabase-js not installed.'));
-  }, [supabaseUrl, supabaseKey]);
-
   const { events: realtimeEvents } = useRealtimeEvents({
-    supabaseClient,
+    supabaseClient: supabaseClient ?? null,
     table:  supabaseTable,
     filter: supabaseFilter,
   });
