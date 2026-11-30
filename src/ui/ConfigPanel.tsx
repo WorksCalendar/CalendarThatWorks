@@ -1,10 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { X, Plus, Trash2, Check, Camera, Pencil, ArrowUp, ArrowDown, ChevronDown } from './icons';
 
 // Lazy-loaded so Phase 2's workflow templates + persistence hook +
 // visual builder modal never touch the main chunk for hosts that
 // don't open the Approval Flows tab.
-const ApprovalFlowsTab = lazy(() => import('./ApprovalFlowsTab'));
 import {
   FIELD_TYPES,
   APPROVAL_STAGE_IDS,
@@ -296,9 +295,12 @@ export default function ConfigPanel({
   // Restart the guided setup; the SetupTab renders a button when set.
   onReopenSetup,
   enableApprovalFlowsTab = true,
+  approvalFlowsTab: ApprovalFlowsTab,
   availableViews,
   viewTogglesEnabled = true,
 }: ConfigPanelProps) {
+  // The workflow builder is supplied by WorksCalendar; Calendar omits it.
+  const showApprovalFlows = enableApprovalFlowsTab && !!ApprovalFlowsTab;
   // Saved-flash plumbing: every host write committed through this panel
   // pulses the header pill so users see their change land. Wrappers stay
   // referentially stable per raw-callback identity so the downstream
@@ -318,14 +320,14 @@ export default function ConfigPanel({
   const onEmployeeDelete           = useFlashWrapped(onEmployeeDeleteRaw,           trigger);
 
   const visibleTabs = useMemo(
-    () => (enableApprovalFlowsTab ? TABS : TABS.filter(t => t.id !== 'approvalFlows')),
-    [enableApprovalFlowsTab],
+    () => (showApprovalFlows ? TABS : TABS.filter(t => t.id !== 'approvalFlows')),
+    [showApprovalFlows],
   );
   const visibleSections = useMemo(
-    () => (enableApprovalFlowsTab
+    () => (showApprovalFlows
       ? SECTIONS
       : SECTIONS.map(section => ({ ...section, tabs: section.tabs.filter(tabId => tabId !== 'approvalFlows') }))),
-    [enableApprovalFlowsTab],
+    [showApprovalFlows],
   );
   const tabById = useMemo(() => Object.fromEntries(visibleTabs.map(t => [t.id, t])), [visibleTabs]);
 
@@ -547,7 +549,7 @@ export default function ConfigPanel({
             />
           )}
           {tab === 'approvals'   && <ApprovalsTab   config={config} onUpdate={onUpdate} />}
-          {enableApprovalFlowsTab && tab === 'approvalFlows' && (
+          {showApprovalFlows && ApprovalFlowsTab && tab === 'approvalFlows' && (
             <Suspense fallback={<div role="status">Loading…</div>}>
               <ApprovalFlowsTab calendarId={calendarId} />
             </Suspense>

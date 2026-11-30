@@ -44,6 +44,8 @@ export interface CalendarModalsProps {
   // ── ConfigPanel: views ──
   availableViews?: ConfigPanelProps['availableViews'];
   viewTogglesEnabled?: boolean | undefined;
+  enableApprovalFlowsTab?: boolean | undefined;
+  approvalFlowsTab?: ConfigPanelProps['approvalFlowsTab'];
   // ── HoverCard ──
   selectedEvent: NormalizedEvent | null;
   setSelectedEvent: (ev: NormalizedEvent | null) => void;
@@ -164,7 +166,7 @@ export interface CalendarModalsProps {
 }
 
 export default function CalendarModals({
-  availableViews, viewTogglesEnabled,
+  availableViews, viewTogglesEnabled, enableApprovalFlowsTab, approvalFlowsTab,
   selectedEvent, setSelectedEvent, renderHoverCard, ownerConfig, notes,
   onNoteSave, onNoteDelete, canEditEvent, handleEditFromHoverCard, resolveResourceLabel,
   onCommentAdd, currentUserName,
@@ -334,6 +336,8 @@ export default function CalendarModals({
             initialTab={configInitialTab}
             availableViews={availableViews}
             viewTogglesEnabled={viewTogglesEnabled}
+            enableApprovalFlowsTab={enableApprovalFlowsTab}
+            approvalFlowsTab={approvalFlowsTab}
             initialSmartViewEditId={smartViewEditId}
             onUpdate={updateConfig}
             onClose={closeConfig}

@@ -30,7 +30,7 @@ const FIXTURES = {
   },
   'Calendar (core views only)': {
     code: `import { Calendar } from 'works-calendar'; console.log(Calendar);`,
-    budget: { eager: 110, total: 205 },
+    budget: { eager: 110, total: 175 },
   },
   'headless hook (useHeadlessCalendar)': {
     code: `import { useHeadlessCalendar } from 'works-calendar'; console.log(useHeadlessCalendar);`,

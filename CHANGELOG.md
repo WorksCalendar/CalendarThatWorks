@@ -41,6 +41,8 @@ support that actually works.
 
 ### Fixed
 
+- `enableApprovalFlowsTab={false}` had no effect; the prop never reached the
+  settings panel.
 - Omitting the `events` prop (e.g. loading only through `fetchEvents`) used a
   fresh `[]` default on every render, defeating memoization downstream; in the
   test DOM the calendar never settled. Omitted array/object props now share
@@ -83,6 +85,9 @@ support that actually works.
   every optional view, including Requests, and are hidden under `Calendar`,
   where the host chooses the views. Swipe navigation is a per-view
   `swipeNavigation` flag instead of a hard-coded list.
+- `Calendar` also leaves out the guided setup landing (`showSetupLanding`) and
+  the approval-flow builder settings tab; `WorksCalendar` keeps both. With
+  the domain views, `Calendar` now totals ~160 KB gzip vs ~222 KB.
 - **`useHeadlessCalendar`** — calendar data and navigation without UI:
   merged static + fetched events, recurrence expansion (same engine as
   `Calendar`), filters, the visible range and a month grid (`weeks`,

@@ -4,9 +4,9 @@
  * built-in view.
  */
 import {
-  useImperativeHandle, forwardRef, lazy, Suspense, useMemo, useRef, useState, useEffect,
+  useImperativeHandle, forwardRef, Suspense, useMemo, useRef, useState, useEffect,
 } from 'react';
-import type { ForwardedRef } from 'react';
+import type { ComponentProps, ComponentType, ForwardedRef } from 'react';
 
 import type { WorksCalendarProps, CalendarApi, WorksCalendarEvent } from './WorksCalendar.types';
 export type { WorksCalendarEvent, CalendarView, CalendarRole, ScheduleInstantiationLimits, CalendarApi, WorksCalendarProps, DispatchMissionCandidate, DispatchMissionReadiness, DispatchEvaluator } from './WorksCalendar.types';
@@ -34,7 +34,6 @@ import CalendarModals            from './ui/CalendarModals';
 import CalendarToolbar           from './ui/CalendarToolbar';
 import CalendarViewGrid          from './ui/CalendarViewGrid';
 import type { AssetTypeDef, RequirementTemplate } from './ui/SetupLanding';
-const SetupLanding = lazy(() => import('./ui/SetupLanding'));
 import { CalendarLeftRail, CalendarRightPanel, hasRightPanelContent } from './ui/CalendarSideRails';
 import { ViewSwitcher }                from './ui/ViewSwitcher';
 import type { CalendarViewDefinition } from './views/viewDefinition';
@@ -53,9 +52,22 @@ const NO_TEMPLATES: NonNullable<WorksCalendarProps['scheduleTemplates']> = [];
 const NO_NOTES: NonNullable<WorksCalendarProps['notes']> = {};
 const NO_EMPLOYEES: NonNullable<WorksCalendarProps['employees']> = [];
 
+/**
+ * Optional admin features a calendar component is built with. WorksCalendar
+ * supplies both; Calendar supplies neither, so their code (and the aviation
+ * presets behind the setup landing) stays out of its bundle.
+ */
+export interface CalendarFeatures {
+  /** Guided first-run setup, shown when `showSetupLanding` is set. */
+  SetupLanding?: ComponentType<ComponentProps<typeof import('./ui/SetupLanding').default>>;
+  /** Approval-flow builder tab in the settings panel. */
+  ApprovalFlowsTab?: ComponentType<{ calendarId: string }>;
+}
+
 interface CalendarImplProps extends WorksCalendarProps {
   views: readonly CalendarViewDefinition[];
   respectEnabledViews: boolean;
+  features: CalendarFeatures;
 }
 
 const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function CalendarImpl(
@@ -63,6 +75,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     // ── Views ──
     views: viewDefs,
     respectEnabledViews,
+    features,
 
     // ── Data ──
     events:     rawEvents   = NO_EVENTS,
@@ -107,7 +120,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     currentUserName,
     onDateSelect,
     onViewChange,
-    enableApprovalFlowsTab: _enableApprovalFlowsTab = true,
+    enableApprovalFlowsTab = true,
 
     // ── Supabase realtime ──
     supabaseClient,
@@ -373,7 +386,8 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     zoomLevel: activeAssetsZoom, collapsedGroups: activeAssetsCollapsed, selectedBaseIds,
   };
 
-  if (shouldShowSetup) {
+  const SetupLanding = features.SetupLanding;
+  if (shouldShowSetup && SetupLanding) {
     return (
       <CalendarErrorBoundary>
         <div className={styles['root']} data-wc-theme={effectiveTheme} data-wc-theme-family={themeFamily} data-wc-theme-mode={themeMode} data-wc-density={density ?? undefined} data-testid="works-calendar-setup" style={rootStyle}>
@@ -606,6 +620,8 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
           <CalendarModals
             availableViews={offeredViews}
             viewTogglesEnabled={respectEnabledViews}
+            enableApprovalFlowsTab={enableApprovalFlowsTab}
+            approvalFlowsTab={features.ApprovalFlowsTab}
             selectedEvent={selectedEvent}
             setSelectedEvent={setSelectedEvent}
             renderHoverCard={renderHoverCard}
@@ -713,6 +729,7 @@ export function createCalendarComponent(
   defaultViews: readonly CalendarViewDefinition[],
   respectEnabledViews: boolean,
   displayName: string,
+  features: CalendarFeatures = {},
 ) {
   const Component = forwardRef<CalendarApi, WorksCalendarProps>(function CalendarComponent(props, ref) {
     const [mounted, setMounted] = useState(false);
@@ -732,6 +749,7 @@ export function createCalendarComponent(
         {...props}
         views={props.views ?? defaultViews}
         respectEnabledViews={respectEnabledViews}
+        features={features}
         ref={ref}
       />
     );
