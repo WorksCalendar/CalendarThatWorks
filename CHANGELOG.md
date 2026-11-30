@@ -60,6 +60,7 @@ support that actually works.
 
 ### Removed
 
+- Unused internal `useCalendar` hook (superseded by `useHeadlessCalendar`).
 - Unused `ProfileBar`, `ViewsDropdown`, `CustomizeQuickViewsPanel`,
   `ClearFiltersButton` and `viewIcons` (~1,500 lines nothing rendered).
 - Dependencies `@radix-ui/react-slider`, `class-variance-authority`, `clsx`,
@@ -82,6 +83,10 @@ support that actually works.
   every optional view, including Requests, and are hidden under `Calendar`,
   where the host chooses the views. Swipe navigation is a per-view
   `swipeNavigation` flag instead of a hard-coded list.
+- **`useHeadlessCalendar`** — calendar data and navigation without UI:
+  merged static + fetched events, recurrence expansion (same engine as
+  `Calendar`), filters, the visible range and a month grid (`weeks`,
+  `eventsOn(day)`). ~20 KB gzip, mostly the engine.
 - `createNextHandler` (server-side REST endpoint for `RestAdapter`) and
   `useSyncedCalendar` are exported from `works-calendar/adapters`. Both were
   documented but not reachable from the package.

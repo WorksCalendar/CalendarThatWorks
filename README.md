@@ -317,6 +317,37 @@ const listView = {
 the window passed to `fetchEvents`. See `CalendarViewDefinition` /
 `ViewContext` in the type definitions.
 
+### Headless
+
+`useHeadlessCalendar` gives you the calendar's data and navigation without any
+UI — for your own design system or grid. It uses the same engine as
+`Calendar` (static + fetched events, recurrence expansion, filters):
+
+```jsx
+import { useHeadlessCalendar } from 'works-calendar';
+
+function MyMonth({ events }) {
+  const cal = useHeadlessCalendar({ events, initialView: 'month' });
+  return (
+    <>
+      <button onClick={cal.prev}>‹</button>
+      <button onClick={cal.next}>›</button>
+      {cal.weeks.map((week) => (
+        <div key={+week[0]} className="row">
+          {week.map((day) => (
+            <div key={+day}>{day.getDate()} {cal.eventsOn(day).map((e) => e.title).join(', ')}</div>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+```
+
+It also returns `occurrences`, `range`, `days`, `loading`/`error` (for
+`fetchEvents`) and filter helpers (`toggleFilter`, `setSearch`,
+`clearFilters`, `categories`, `resources`).
+
 ## Release & project status
 
 - [Release readiness checklist](./docs/release-readiness.md)

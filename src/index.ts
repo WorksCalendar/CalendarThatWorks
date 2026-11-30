@@ -29,6 +29,10 @@ export {
   monthView, weekView, dayView, agendaView, scheduleView, coreViews,
 } from './views/defs/core';
 export type { CalendarViewDefinition, ViewContext, WeekStartDay } from './views/viewDefinition';
+
+// ── Headless: calendar state and data without UI ────────────────────────────
+export { useHeadlessCalendar, headlessRange } from './headless/useHeadlessCalendar';
+export type { HeadlessCalendar, HeadlessView, UseHeadlessCalendarOptions } from './headless/useHeadlessCalendar';
 export type {
   CalendarEventContentOptions,
   CalendarLayoutPreset,

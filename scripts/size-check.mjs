@@ -32,6 +32,10 @@ const FIXTURES = {
     code: `import { Calendar } from 'works-calendar'; console.log(Calendar);`,
     budget: { eager: 110, total: 205 },
   },
+  'headless hook (useHeadlessCalendar)': {
+    code: `import { useHeadlessCalendar } from 'works-calendar'; console.log(useHeadlessCalendar);`,
+    budget: { eager: 22, total: 22 },
+  },
   'headless util (parseICS only)': {
     code: `import { parseICS } from 'works-calendar'; console.log(parseICS);`,
     budget: { eager: 5, total: 5 },

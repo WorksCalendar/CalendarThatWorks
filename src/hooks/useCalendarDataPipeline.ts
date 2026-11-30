@@ -4,11 +4,11 @@ import { useSourceStore } from './useSourceStore';
 import { useSourceAggregator } from './useSourceAggregator';
 import { useRealtimeEvents } from './useRealtimeEvents';
 import type { SupabaseRealtimeClientLike } from './useRealtimeEvents';
-import { normalizeEvents } from 'works-calendar-engine';
 import { useCalendarEngine } from './useCalendarEngine';
 import { useTabScopedEvents } from './useTabScopedEvents';
 import { shiftEmployeeIdsAt } from './useShiftOverlap';
 import { viewRange } from '../core/calendarViewConfig';
+import { mergeEventSources } from '../core/mergeEventSources';
 import type { CalendarViewDefinition } from '../views/viewDefinition';
 import { applyFilters, getCategories, getResources } from '../filters/filterEngine';
 import { sortEvents } from '../core/sortEngine';
@@ -18,7 +18,6 @@ import { SCHEDULE_WORKFLOW_CATEGORIES } from 'works-calendar-engine';
 import type { AnnouncerRef } from '../ui/ScreenReaderAnnouncer';
 import type { CalendarView as EngineView } from 'works-calendar-engine';
 import type { WorksCalendarProps } from '../WorksCalendar.types';
-import type { WorksCalendarEvent } from '../types/events';
 import type { FilterField } from '../filters/filterSchema';
 import type { SortConfig } from '../types/grouping.ts';
 import type { CalObject } from './useCalendarSetup';
@@ -128,25 +127,12 @@ export function useCalendarDataPipeline({
     filter: supabaseFilter,
   });
 
-  const allNormalized = useMemo(() => {
-    // Heterogeneous inputs (host events, fetched events, CSV/ICS source rows,
-    // realtime rows) are reconciled by id here, then normalized into the
-    // canonical event shape.
-    const incoming = [
-      ...(rawEvents ?? []), ...fetchedEvents, ...sourceEvents, ...realtimeEvents,
-    ] as unknown as WorksCalendarEvent[];
-    const map = new Map<string, WorksCalendarEvent>();
-    const noId: WorksCalendarEvent[] = [];
-    incoming.forEach(ev => {
-      // A null/undefined/primitive entry from any of the four sources would
-      // crash on `.id` here (and again in `normalizeEvent`) — skip it.
-      if (ev == null || typeof ev !== 'object') return;
-      const id = (ev as { id?: unknown }).id;
-      if (id != null && String(id) !== '') map.set(String(id), ev);
-      else noId.push(ev);
-    });
-    return normalizeEvents([...map.values(), ...noId]);
-  }, [rawEvents, fetchedEvents, sourceEvents, realtimeEvents]);
+  // Heterogeneous inputs (host events, fetched events, CSV/ICS source rows,
+  // realtime rows) are reconciled by id, then normalized.
+  const allNormalized = useMemo(
+    () => mergeEventSources(rawEvents ?? [], fetchedEvents, sourceEvents, realtimeEvents),
+    [rawEvents, fetchedEvents, sourceEvents, realtimeEvents],
+  );
 
   const announcerRef = useRef<AnnouncerRef | null>(null);
   const engineResult = useCalendarEngine({
