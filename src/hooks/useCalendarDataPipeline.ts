@@ -54,6 +54,11 @@ export interface UseCalendarDataPipelineInput {
    * view it is given.
    */
   respectEnabledViews: boolean;
+  /**
+   * `messages.viewLabels` from the host, applied last so they win over both
+   * the view definition's label and the profile-aware Base/Assets labels.
+   */
+  viewLabelOverrides?: Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -102,7 +107,7 @@ export function useCalendarDataPipeline({
   rawPools, businessHours, blockedWindows, onPoolsChange,
   configuredEmployees, effectiveAssets, selectedBaseIds,
   assetRequestCategories, categoriesConfig, schema, activeSort, initialView,
-  viewDefs, respectEnabledViews,
+  viewDefs, respectEnabledViews, viewLabelOverrides,
 }: UseCalendarDataPipelineInput) {
   const customRange = viewDefs.find((v) => v.id === cal.view)?.range;
   const range = useMemo(
@@ -171,10 +176,12 @@ export function useCalendarDataPipeline({
 
   /** Every view this calendar can offer, with profile-aware labels. */
   const offeredViews = useMemo(() => viewDefs.map(v => {
+    const override = viewLabelOverrides?.[v.id];
+    if (override)          return { ...v, label: override };
     if (v.id === 'base')   return { ...v, label: locationLabel };
     if (v.id === 'assets') return { ...v, label: `${assetsLabel}s` };
     return v;
-  }), [viewDefs, locationLabel, assetsLabel]);
+  }), [viewDefs, locationLabel, assetsLabel, viewLabelOverrides]);
 
   /** The views currently shown in the switcher. */
   const VIEWS = useMemo(() => {

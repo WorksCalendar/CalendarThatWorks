@@ -228,15 +228,6 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
   ref: ForwardedRef<CalendarApi>,
 ) {
   const msgs = useMemo(() => resolveMessages(messagesInput), [messagesInput]);
-  // Built-in views take their switcher label from `messages.viewLabels`
-  // (custom views too, when the host lists their id there).
-  const localizedViewDefs = useMemo(
-    () => viewDefs.map((v) => {
-      const label = msgs.viewLabels[v.id];
-      return label && label !== v.label ? { ...v, label } : v;
-    }),
-    [viewDefs, msgs],
-  );
 
   const {
     ownerCfg, weekStartDay, rootStyle, rawTheme,
@@ -292,7 +283,8 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     rawPools, businessHours, blockedWindows, onPoolsChange,
     configuredEmployees, effectiveAssets, selectedBaseIds,
     assetRequestCategories, categoriesConfig, schema, activeSort, initialView,
-    viewDefs: localizedViewDefs, respectEnabledViews,
+    viewDefs, respectEnabledViews,
+    viewLabelOverrides: messagesInput?.viewLabels,
   });
 
   const {

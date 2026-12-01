@@ -49,12 +49,14 @@ export default function MiniCalendar({
     const set = new Set<string>();
     eventDates.forEach(d => set.add(format(d, 'yyyy-MM-dd')));
     return set;
-  }, [eventDates]);
+  }, [eventDates, format]);
 
+  // Two-letter weekday names in the calendar's locale ('EEEEEE' → Su, Mo, … in English).
   const weekDayLabels = useMemo(() => {
-    const base = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    // 2 Jan 2000 was a Sunday.
+    const base = Array.from({ length: 7 }, (_, i) => format(new Date(2000, 0, 2 + i), 'EEEEEE'));
     return [...base.slice(weekStartDay), ...base.slice(0, weekStartDay)];
-  }, [weekStartDay]);
+  }, [weekStartDay, format]);
 
   const prevMonth = useCallback(() => setViewMonth(m => subMonths(m, 1)), []);
   const nextMonth = useCallback(() => setViewMonth(m => addMonths(m, 1)), []);

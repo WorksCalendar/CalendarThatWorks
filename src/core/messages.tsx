@@ -7,11 +7,10 @@
 import { createContext, useContext } from 'react';
 
 export const DEFAULT_MESSAGES = {
-  // ── Views (switcher labels, by view id) ──
-  viewLabels: {
-    month: 'Month', week: 'Week', day: 'Day', agenda: 'Agenda', schedule: 'Schedule',
-    base: 'Base', assets: 'Assets', dispatch: 'Dispatch', planner: 'Planner', requests: 'Requests',
-  } as Record<string, string>,
+  // ── View switcher labels, by view id (built-in or custom). Empty by
+  //    default: each view definition's own `label` is used unless the host
+  //    overrides it here. ──
+  viewLabels: {} as Record<string, string>,
 
   // ── Toolbar & navigation ──
   today: 'Today',

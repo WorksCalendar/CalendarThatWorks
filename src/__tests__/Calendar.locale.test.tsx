@@ -11,7 +11,10 @@ import { format } from 'date-fns';
 import { de, fr } from 'date-fns/locale';
 
 import { Calendar } from '../Calendar.tsx';
-import { formatterFor } from '../core/locale';
+import { formatterFor, LocaleContext } from '../core/locale';
+import { monthView } from '../views/defs/core';
+import { baseView } from '../views/defs/base';
+import MiniCalendar from '../ui/MiniCalendar';
 
 afterEach(() => localStorage.clear());
 
@@ -67,5 +70,42 @@ describe('messages', () => {
     // The picker trigger is labelled with the current period in the locale.
     fireEvent.click(screen.getByRole('button', { name: monthTitle(de) }));
     expect(screen.getByRole('button', { name: /^Mai/ })).toBeInTheDocument();
+  });
+});
+
+describe('review fixes (PR #699)', () => {
+  const tabLabels = (c: HTMLElement) =>
+    Object.fromEntries([...c.querySelectorAll('[data-wc-view-button]')].map((b) => [b.getAttribute('data-wc-view-button'), b.textContent]));
+
+  it("keeps a view definition's own label when no messages are passed", () => {
+    const { container } = render(<Calendar calendarId="rf-label" events={[]} views={[{ ...monthView, label: 'Planning' }]} />);
+    expect(tabLabels(container)['month']).toBe('Planning');
+  });
+
+  it('lets messages.viewLabels override the profile-aware Base label', () => {
+    const { container } = render(
+      <Calendar calendarId="rf-base" events={[]} views={[monthView, baseView]} messages={{ viewLabels: { base: 'Sites FR' } }} />,
+    );
+    expect(tabLabels(container)['base']).toBe('Sites FR');
+  });
+
+  it('updates weekday headers when the locale changes on a mounted calendar', () => {
+    const { container, rerender } = render(<Calendar calendarId="rf-switch" events={[]} />);
+    const mondayEn = format(new Date(2026, 10, 30), 'EEE');
+    const mondayFr = format(new Date(2026, 10, 30), 'EEE', { locale: fr });
+    expect(container.textContent).toContain(mondayEn);
+    rerender(<Calendar calendarId="rf-switch" events={[]} locale={fr} />);
+    expect(container.textContent).toContain(mondayFr);
+  });
+
+  it('localizes the mini calendar weekday letters', () => {
+    const { container } = render(
+      <LocaleContext.Provider value={fr}>
+        <MiniCalendar currentDate={new Date(2026, 10, 15)} onDateSelect={() => {}} eventDates={[]} />
+      </LocaleContext.Provider>,
+    );
+    const frShort = format(new Date(2000, 0, 3), 'EEEEEE', { locale: fr }); // Monday
+    expect(container.textContent).toContain(frShort);
+    expect(container.textContent).not.toContain('Mo');
   });
 });
