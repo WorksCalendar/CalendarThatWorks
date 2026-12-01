@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Targeting 3.0.0 — fewer dependencies, a narrower root API, and React 19
-support that actually works.
+## [3.0.0] — 2026-12-01
+
+Fewer dependencies, a narrower root API, pluggable views, and React 19
+support that actually works. See **Breaking** for the import-path and prop
+changes to make when upgrading from 2.x.
 
 ### Breaking
 
