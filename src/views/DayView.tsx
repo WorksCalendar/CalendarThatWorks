@@ -1,9 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useMemo, useRef, useCallback, useState, useEffect } from 'react';
-import {
-  format, isToday, isSameDay, getHours, getMinutes,
-  startOfDay, addDays,
-} from 'date-fns';
+import { isToday, isSameDay, getHours, getMinutes, startOfDay, addDays } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { hoursInTimezone } from 'works-calendar-engine';
 import { layoutOverlaps } from '../core/layout';
@@ -14,6 +12,7 @@ import type { OwnerConfig } from '../WorksCalendar.types';
 import ApprovalDot from '../ui/ApprovalDot';
 import EventStatusBadge from '../ui/EventStatusBadge';
 import styles from './DayView.module.css';
+import { useMessages } from '../core/messages';
 
 const GUTTER_W = 56;
 
@@ -30,6 +29,8 @@ type DayViewProps = {
 export default function DayView({
   currentDate, events, onEventClick, onEventMove, onEventResize, onDateSelect, config,
 }: DayViewProps) {
+  const msgs = useMessages();
+  const format = useDateFormat();
   const ctx = useCalendarContext();
   const dayStart  = (config?.display?.['dayStart'] as number | undefined) ?? 6;
   const dayEnd    = (config?.display?.['dayEnd']   as number | undefined) ?? 22;
@@ -182,7 +183,7 @@ export default function DayView({
     const statusClass = ev.status === 'cancelled' ? styles['cancelled']
       : ev.status === 'tentative' ? styles['tentative'] : '';
     const isConflicting = !!ctx?.conflictingEventIds?.has(ev.id);
-    const ariaLabel = `${ev.title}, ${format(ev.start, 'h:mm a')} to ${format(ev.end, 'h:mm a')}${ev.category ? `, ${ev.category}` : ''}${ev.status && ev.status !== 'confirmed' ? `, ${ev.status}` : ''}${isConflicting ? ', conflicts with current draft' : ''}`;
+    const ariaLabel = `${ev.title}, ${format(ev.start, 'h:mm a')} to ${format(ev.end, 'h:mm a')}${ev.category ? `, ${ev.category}` : ''}${ev.status && ev.status !== 'confirmed' ? `, ${ev.status}` : ''}${isConflicting ? `, ${msgs.conflictsWithDraft}` : ''}`;
 
     if (ctx?.renderEvent) {
       const custom = ctx.renderEvent(ev as NormalizedEvent, { view: 'day', isCompact: false, onClick, color });
@@ -283,14 +284,14 @@ export default function DayView({
 
       {allDayEvs.length > 0 && (
         <div className={styles['allDayRow']} role="row" aria-rowindex={2}>
-          <div className={styles['timeLabel']} role="rowheader" aria-label="All-day events">
-            <span aria-hidden="true">all&#8209;day</span>
+          <div className={styles['timeLabel']} role="rowheader" aria-label={msgs.allDayEvents}>
+            <span aria-hidden="true">{msgs.allDayShort}</span>
           </div>
-          <div className={styles['allDayEvents']} role="gridcell" aria-label="All-day events">
+          <div className={styles['allDayEvents']} role="gridcell" aria-label={msgs.allDayEvents}>
             {allDayEvs.map(ev => {
               const color = resolveColor(ev as NormalizedEvent, ctx?.colorRules);
               const allDayConflicting = !!ctx?.conflictingEventIds?.has(ev.id);
-              const ariaLabel = `${ev.title}${ev.category ? `, ${ev.category}` : ''}${ev.status && ev.status !== 'confirmed' ? `, ${ev.status}` : ''}${allDayConflicting ? ', conflicts with current draft' : ''}`;
+              const ariaLabel = `${ev.title}${ev.category ? `, ${ev.category}` : ''}${ev.status && ev.status !== 'confirmed' ? `, ${ev.status}` : ''}${allDayConflicting ? `, ${msgs.conflictsWithDraft}` : ''}`;
               return (
                 <button key={ev.id} className={styles['allDayPill']} style={{ '--ev-color': color }}
                   aria-label={ariaLabel}

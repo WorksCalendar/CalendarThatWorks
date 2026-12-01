@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Menu } from './icons';
 import cls from './AppHeader.module.css';
+import { useMessages } from '../core/messages';
 
 export type AppHeaderMenuItem = {
   /** Visible label (top line). */
@@ -32,6 +33,7 @@ export type AppHeaderProps = {
  * root so existing a11y queries keep working.
  */
 export function AppHeader({ leftSlot, centerSlot, rightSlot, menuItems }: AppHeaderProps) {
+  const msgs = useMessages();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrapRef = useRef<HTMLDivElement>(null);
 
@@ -60,14 +62,14 @@ export function AppHeader({ leftSlot, centerSlot, rightSlot, menuItems }: AppHea
   const hasMenu = !!menuItems && menuItems.length > 0;
 
   return (
-    <div className={cls['root']} role="toolbar" aria-label="Calendar navigation">
+    <div className={cls['root']} role="toolbar" aria-label={msgs.calendarNavigation}>
       <div className={cls['left']}>
         {hasMenu && (
           <div ref={menuWrapRef} className={cls['menuWrap']}>
             <button
               type="button"
               className={cls['menuBtn']}
-              aria-label={menuOpen ? 'Close main menu' : 'Open main menu'}
+              aria-label={menuOpen ? msgs.closeMainMenu : msgs.openMainMenu}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(v => !v)}

@@ -17,10 +17,8 @@
  * tap away.
  */
 import { useMemo, useRef, useState, useEffect } from 'react';
-import {
-  addDays, startOfDay, format, isToday, isWeekend,
-  differenceInCalendarDays, min, max,
-} from 'date-fns';
+import { addDays, startOfDay, isToday, isWeekend, differenceInCalendarDays, min, max } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { Phone } from '../ui/icons';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import styles from './BaseGanttView.module.css';
@@ -151,6 +149,7 @@ export default function BaseGanttView({
    */
   dayWindow?: number | null | undefined
 }) {
+  const format = useDateFormat();
   const ctx = useCalendarContext();
   const [internalSpan, setInternalSpan] = useState<14 | 90>(14);
   const externalDayWindow = typeof dayWindow === 'number' && dayWindow > 0 ? dayWindow : null;

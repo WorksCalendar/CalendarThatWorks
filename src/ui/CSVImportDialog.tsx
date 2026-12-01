@@ -11,7 +11,7 @@
  *   onClose()        — dismiss the dialog
  */
 import { useState, useRef } from 'react';
-import { format } from 'date-fns';
+import { useDateFormat, type DateFormatter } from '../core/locale';
 import { Upload, ChevronLeft, ChevronRight, Save, Trash2, AlertCircle, CheckCircle } from './icons';
 import {
   parseCSV,
@@ -407,6 +407,7 @@ function MapStep({ filename, headers, rows, onBack, onNext }: MapStepProps) {
 // ── Step 3: Preview & import ──────────────────────────────────────────────────
 
 function PreviewStep({ events, errors, onBack, onImport, onClose }: PreviewStepProps) {
+  const format = useDateFormat();
   const [selected, setSelected] = useState<Set<number>>(() => new Set(events.map((_, i: number) => i)));
 
   function toggle(i: number): void {
@@ -482,7 +483,7 @@ function PreviewStep({ events, errors, onBack, onImport, onClose }: PreviewStepP
                 <div className={pStyles['evInfo']}>
                   <span className={pStyles['evTitle']}>{ev.title}</span>
                   <span className={pStyles['evDate']}>
-                    {_fmtDate(start)}
+                    {_fmtDate(start, format)}
                     {ev.category && ` · ${ev.category}`}
                     {ev.resource && ` · ${ev.resource}`}
                     {ev.status && ev.status !== 'confirmed' && (
@@ -550,7 +551,7 @@ export default function CSVImportDialog({ onImport, onClose }: CSVImportDialogPr
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function _fmtDate(d: Date): string {
+function _fmtDate(d: Date, format: DateFormatter): string {
   try { return format(d, 'MMM d, yyyy'); } catch { return '—'; }
 }
 

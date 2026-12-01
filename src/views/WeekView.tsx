@@ -1,9 +1,7 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import {
-  startOfWeek, endOfWeek, eachDayOfInterval,
-  format, isSameDay, isToday, startOfDay, addDays,
-} from 'date-fns';
+import { startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, startOfDay, addDays } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import type { Day } from 'date-fns';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { layoutSpans } from '../core/layout';
@@ -14,6 +12,7 @@ import styles from './WeekView.module.css';
 import type { CalendarViewEvent } from '../types/ui';
 import type { NormalizedEvent } from '../types/events';
 import type { OwnerConfig } from '../WorksCalendar.types';
+import { useMessages } from '../core/messages';
 
 const SPAN_H            = 28;
 const SPAN_GAP          = 3;
@@ -41,6 +40,8 @@ function isMultiDay(ev: WeekViewEvent) {
 export default function WeekView({
   currentDate, events, onEventClick, onEventMove, onDateSelect, weekStartDay = 0,
 }: WeekViewProps) {
+  const msgs = useMessages();
+  const format = useDateFormat();
   const ctx = useCalendarContext();
   const [focusedDay,   setFocusedDay]   = useState(() => startOfDay(currentDate));
   const [overflowDay,  setOverflowDay]  = useState<Date | null>(null);
@@ -251,7 +252,7 @@ export default function WeekView({
         onClick={e => { e.stopPropagation(); onClick(); }}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onClick(); } }}
         onPointerDown={dayCol !== undefined ? (e: ReactPointerEvent<HTMLButtonElement>) => startPillDrag(ev, e, dayCol) : undefined}
-        aria-label={ev.lifecycle ? `${ariaLabel}, lifecycle ${ev.lifecycle}` : ariaLabel}
+        aria-label={ev.lifecycle ? `${ariaLabel}, ${msgs.lifecycle(String(ev.lifecycle))}` : ariaLabel}
       >
         {inner ?? (
           <>
@@ -350,7 +351,7 @@ export default function WeekView({
                     <div className={styles['overflowPopover']} onClick={e => e.stopPropagation()}>
                       <div className={styles['overflowHead']}>
                         <span>{format(day, 'MMMM d')}</span>
-                        <button onClick={() => setOverflowDay(null)} aria-label="Close">×</button>
+                        <button onClick={() => setOverflowDay(null)} aria-label={msgs.close}>×</button>
                       </div>
                       {daySingles.slice(MAX_PILLS).map(ev => renderPill(ev, undefined, () => setOverflowDay(null)))}
                     </div>
@@ -403,7 +404,7 @@ export default function WeekView({
                       }}
                       onClick={e => { e.stopPropagation(); }}
                       onPointerDown={e => startSpanDrag(ev, e, startCol, endCol)}
-                      aria-label={`${ev.title}${ev.category ? `, ${ev.category}` : ''}${continuesBefore ? ', continues from previous week' : ''}${continuesAfter ? ', continues next week' : ''}`}
+                      aria-label={`${ev.title}${ev.category ? `, ${ev.category}` : ''}${continuesBefore ? `, ${msgs.continuesFromPreviousWeek}` : ''}${continuesAfter ? `, ${msgs.continuesNextWeek}` : ''}`}
                     >
                       {!continuesBefore && (
                         <>

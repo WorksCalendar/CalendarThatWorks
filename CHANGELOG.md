@@ -41,6 +41,10 @@ support that actually works.
 
 ### Fixed
 
+- The quick-action rail's export button said "Export to Excel / .xlsx" but has
+  produced CSV since 2.0.0; it now says CSV.
+- The hover card ignored the display locale (its timezone formatter has no
+  locale option); it now formats in the calendar's locale.
 - `enableApprovalFlowsTab={false}` had no effect; the prop never reached the
   settings panel.
 - Omitting the `events` prop (e.g. loading only through `fetchEvents`) used a
@@ -70,6 +74,24 @@ support that actually works.
 
 ### Added
 
+- **`locale` prop** (a date-fns locale, e.g. `fr` from `date-fns/locale`):
+  month and weekday names, AM/PM and date text across the calendar views,
+  toolbar, mini calendar, request queue, importers and the dispatch board
+  follow it. Defaults to English. Form values and CSV export keep their
+  numeric formats.
+- **`messages` prop** for interface text: override any subset of
+  `DEFAULT_MESSAGES` (English). Covers the toolbar, menus, quick-action rail,
+  date picker, search, the Month/Week/Day/Agenda views (including
+  screen-reader labels) and the event hover card; `viewLabels` renames views
+  by id. The settings panel, setup wizard, event form and domain views are
+  still English.
+- **Host-controlled settings.** New `config` prop: pass the owner settings
+  (theme, enabled views, labels, categories, team, …) from your own store;
+  settings-panel edits arrive via `onConfigSave` and apply when you pass the
+  new object back, and localStorage is not used. For uncontrolled calendars,
+  `defaultConfig` seeds settings when nothing is stored yet and
+  `persistConfig={false}` keeps them in memory only. Partial objects are
+  filled with defaults.
 - **`Calendar` and view plugins.** `Calendar` renders exactly the views passed
   in its new `views` prop (default: Month, Week, Day, Agenda, Schedule), so
   apps that don't use the operations views no longer ship them (~33 KB gzip

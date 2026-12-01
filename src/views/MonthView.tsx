@@ -1,10 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useId, useMemo, useState, useRef, useEffect, useCallback } from 'react';
-import {
-  startOfMonth, endOfMonth, startOfWeek, endOfWeek,
-  eachDayOfInterval, isSameMonth, isSameDay, isToday,
-  format, getISOWeek, startOfDay, addDays, subDays,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isToday, getISOWeek, startOfDay, addDays, subDays } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import type { Day } from 'date-fns';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { displayEndDay, layoutSpans } from '../core/layout';
@@ -15,6 +12,7 @@ import ApprovalDot from '../ui/ApprovalDot';
 import EventStatusBadge from '../ui/EventStatusBadge';
 import { DayCellPillList } from '../ui/DayCellPillList';
 import styles from './MonthView.module.css';
+import { useMessages } from '../core/messages';
 
 const EMPTY_EVENTS: NormalizedEvent[] = [];
 
@@ -44,6 +42,8 @@ export default function MonthView({
   currentDate, events, onEventClick, onEventMove, onDateSelect,
   config, weekStartDay = 0, pillHoverTitle = false, canAddOnDay = Boolean(onDateSelect),
 }: MonthViewProps) {
+  const msgs = useMessages();
+  const format = useDateFormat();
   const [popoverState, setPopoverState] = useState<{ day: Date; anchorRect: DOMRect } | null>(null);
   const [hoveredWeekIdx, setHoveredWeekIdx] = useState<number | null>(null);
   const [paneWidth, setPaneWidth] = useState(1024);
@@ -458,7 +458,7 @@ export default function MonthView({
         onClick={handleClick}
         onMouseEnter={handlePillMouseEnter}
         onMouseLeave={handlePillMouseLeave}
-        aria-label={ev.lifecycle ? `${ariaLabel}, lifecycle ${ev.lifecycle}` : ariaLabel}
+        aria-label={ev.lifecycle ? `${ariaLabel}, ${msgs.lifecycle(String(ev.lifecycle))}` : ariaLabel}
       >
         <ApprovalDot event={ev} />
         <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
@@ -658,7 +658,7 @@ export default function MonthView({
                               if (enlargeMonthRowOnHover) setHoveredWeekIdx(prev => (prev === wi ? null : prev));
                               if (pillHoverTitle) setTitleHover(null);
                             }}
-                            aria-label={`${ev.title}${ev.category ? `, ${ev.category}` : ''}${ev.lifecycle ? `, lifecycle ${ev.lifecycle}` : ''}${continuesBefore ? ', continues from previous week' : ''}${continuesAfter ? ', continues next week' : ''}`}
+                            aria-label={`${ev.title}${ev.category ? `, ${ev.category}` : ''}${ev.lifecycle ? `, ${msgs.lifecycle(String(ev.lifecycle))}` : ''}${continuesBefore ? `, ${msgs.continuesFromPreviousWeek}` : ''}${continuesAfter ? `, ${msgs.continuesNextWeek}` : ''}`}
                           >
                             {!continuesBefore && (
                               <>
@@ -688,7 +688,7 @@ export default function MonthView({
       >
         <div className={styles['popoverHead']}>
           <span>{format(popoverState.day, 'MMMM d')}</span>
-          <button onClick={() => setPopoverState(null)} aria-label="Close expanded day events">×</button>
+          <button onClick={() => setPopoverState(null)} aria-label={msgs.closeDayEvents}>×</button>
         </div>
         {getPopoverEvents(popoverState.day).map(ev =>
           renderPill(ev, { onAfterClick: () => setPopoverState(null) }),
@@ -697,13 +697,13 @@ export default function MonthView({
     )}
 
     {showDayAgenda && (
-      <section id={agendaId} className={styles['dayAgenda']} aria-label={`Events on ${format(focusedDay, 'MMMM d')}`}>
+      <section id={agendaId} className={styles['dayAgenda']} aria-label={msgs.eventsOn(format(focusedDay, 'MMMM d'))}>
         <div className={styles['dayAgendaHeader']}>
           <h3>{format(focusedDay, 'EEEE, MMMM d')}</h3>
-          {canAddOnDay && <button type="button" onClick={() => addOnDay(focusedDay)}>New event</button>}
+          {canAddOnDay && <button type="button" onClick={() => addOnDay(focusedDay)}>{msgs.newEvent}</button>}
         </div>
         {agendaEvents.length === 0
-          ? <p>No events</p>
+          ? <p>{msgs.noEvents}</p>
           : agendaEvents.map(ev => renderPill(ev, { showTime: true }))}
       </section>
     )}
@@ -736,7 +736,7 @@ export default function MonthView({
         {titleHover.resource && <div>Resource: {titleHover.resource}</div>}
         {titleHover.notes && (
           <div style={{ marginTop: 4, opacity: 0.95 }}>
-            Notes: {titleHover.notes.length > 140 ? `${titleHover.notes.slice(0, 140)}…` : titleHover.notes}
+            {msgs.notes}: {titleHover.notes.length > 140 ? `${titleHover.notes.slice(0, 140)}…` : titleHover.notes}
           </div>
         )}
       </div>

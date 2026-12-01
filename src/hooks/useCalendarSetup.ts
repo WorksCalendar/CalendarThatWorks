@@ -13,6 +13,9 @@ export interface UseCalendarSetupInput {
   calendarId: string;
   role: CalendarRole;
   onConfigSave: WorksCalendarProps['onConfigSave'];
+  config?: WorksCalendarProps['config'];
+  defaultConfig?: WorksCalendarProps['defaultConfig'];
+  persistConfig?: WorksCalendarProps['persistConfig'];
   devMode: boolean;
   weekStartDayProp: number | undefined;
   theme: string | undefined;
@@ -45,12 +48,12 @@ export type CalObject = {
 };
 
 export function useCalendarSetup({
-  calendarId, role, onConfigSave, devMode,
+  calendarId, role, onConfigSave, devMode, config, defaultConfig, persistConfig,
   weekStartDayProp, theme, backgroundImage,
   filterSchema, employees, assets, initialView,
   onViewChange, onEmployeeAdd, onEmployeeDelete,
 }: UseCalendarSetupInput) {
-  const ownerCfg = useOwnerConfig({ calendarId, role, onConfigSave, devMode });
+  const ownerCfg = useOwnerConfig({ calendarId, role, onConfigSave, devMode, config, defaultConfig, persistConfig });
   const weekStartDay = (weekStartDayProp ?? ownerCfg.config?.['display']?.weekStartDay ?? 0) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
   const customThemeVars = useMemo(() => customThemeToCssVars(ownerCfg.config?.['customTheme']), [ownerCfg.config?.['customTheme']]);
   const rootStyle = useMemo<React.CSSProperties>(() => ({

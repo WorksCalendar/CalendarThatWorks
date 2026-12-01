@@ -19,11 +19,8 @@
  */
 import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import {
-  startOfMonth, endOfMonth, eachDayOfInterval,
-  format, isToday, isWeekend,
-  differenceInCalendarDays, startOfDay, addDays, min, max,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, eachDayOfInterval, isToday, isWeekend, differenceInCalendarDays, startOfDay, addDays, min, max } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import styles from './AssetsView.module.css';
 import { buildGroupTree } from '../hooks/useGrouping.ts';
@@ -337,6 +334,7 @@ export default function AssetsView({
   label = 'Asset',
   dayWindow,
 }: AssetsViewProps) {
+  const format = useDateFormat();
   const labelLower  = label.toLowerCase();
   const labelPlural = `${label}s`;
   const labelPluralLower = `${labelLower}s`;

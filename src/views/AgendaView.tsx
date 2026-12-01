@@ -1,10 +1,8 @@
 import EventStatusBadge from '../ui/EventStatusBadge';
 import type { DragEvent, TouchEvent } from 'react';
 import { useMemo, useState, useCallback, useRef } from 'react';
-import {
-  startOfMonth, endOfMonth, eachDayOfInterval,
-  format, isToday, startOfDay,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, eachDayOfInterval, isToday, startOfDay } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { useCalendarContext, resolveColor } from '../core/CalendarContext';
 import { displayEndDay } from '../core/layout';
 import { buildGroupTree } from '../hooks/useGrouping.ts';
@@ -14,6 +12,7 @@ import type { NormalizedEvent } from '../types/events';
 import type { CalendarViewEvent } from '../types/ui';
 import GroupHeader from '../ui/GroupHeader.tsx';
 import styles from './AgendaView.module.css';
+import { useMessages } from '../core/messages';
 
 type GroupTreeNode = {
   key: string;
@@ -51,6 +50,8 @@ export default function AgendaView({
   showAllGroups = false,
   employees,
 }: AgendaViewProps) {
+  const msgs = useMessages();
+  const format = useDateFormat();
   const ctx = useCalendarContext();
 
   // Resolve resource IDs (e.g. "emp-sarah") to display names (e.g. "Sarah Chen").
@@ -244,7 +245,7 @@ export default function AgendaView({
         onDragEnd={onDragEnd}
         onTouchStart={onTouchStart}
         onClick={onClick}
-        aria-label={crossGroup && sourceLabel ? `${ev.title} (from ${sourceLabel})` : undefined}
+        aria-label={crossGroup && sourceLabel ? msgs.fromSource(ev.title, sourceLabel) : undefined}
       >
         <EventStatusBadge lifecycle={ev.lifecycle} variant="compact" />
         <span className={styles['evDot']} style={{ background: color }} />
@@ -257,9 +258,9 @@ export default function AgendaView({
             {!ev.allDay && isMultiDay && (
               <span>{format(ev.start, 'MMM d, h:mm a')} → {format(ev.end, 'MMM d, h:mm a')}</span>
             )}
-            {ev.allDay && !isMultiDay && <span>All day</span>}
+            {ev.allDay && !isMultiDay && <span>{msgs.allDay}</span>}
             {ev.allDay && isMultiDay && (
-              <span>All day · {format(evStartDay, 'MMM d')} → {format(evEndDay, 'MMM d')}</span>
+              <span>{msgs.allDay} · {format(evStartDay, 'MMM d')} → {format(evEndDay, 'MMM d')}</span>
             )}
             {ev.category && <span className={styles['cat']}>{ev.category}</span>}
             {ev.resource && <span>{resourceLabelFor(ev.resource)}</span>}

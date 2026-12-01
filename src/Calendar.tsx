@@ -20,6 +20,8 @@ import { useModalState }         from './hooks/useModalState';
 import { useTouchSwipe }         from './hooks/useTouchSwipe';
 import { useKeyboardShortcuts }  from './hooks/useKeyboardShortcuts';
 import { CalendarContext }       from './core/CalendarContext';
+import { LocaleContext }         from './core/locale';
+import { MessagesContext, resolveMessages } from './core/messages';
 import type { CalendarContextValue } from './types/ui';
 import { captureSavedViewFields } from './core/viewScope';
 import { AppShell }              from './ui/AppShell';
@@ -93,6 +95,11 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
 
     // ── Owner ──
     onConfigSave,
+    config: hostConfig,
+    defaultConfig,
+    persistConfig,
+    locale,
+    messages: messagesInput,
 
     // ── Dev mode ──
     devMode                 = false,
@@ -220,6 +227,17 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
   }: CalendarImplProps,
   ref: ForwardedRef<CalendarApi>,
 ) {
+  const msgs = useMemo(() => resolveMessages(messagesInput), [messagesInput]);
+  // Built-in views take their switcher label from `messages.viewLabels`
+  // (custom views too, when the host lists their id there).
+  const localizedViewDefs = useMemo(
+    () => viewDefs.map((v) => {
+      const label = msgs.viewLabels[v.id];
+      return label && label !== v.label ? { ...v, label } : v;
+    }),
+    [viewDefs, msgs],
+  );
+
   const {
     ownerCfg, weekStartDay, rootStyle, rawTheme,
     effectiveTheme, themeFamily, themeMode, calendarTitle,
@@ -227,6 +245,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     schema, cal, handleEmployeeAddInternal, handleEmployeeDeleteInternal,
   } = useCalendarSetup({
     calendarId, role, onConfigSave, devMode, weekStartDayProp,
+    config: hostConfig, defaultConfig, persistConfig,
     theme, backgroundImage, filterSchema, employees, assets, initialView,
     onViewChange, onEmployeeAdd, onEmployeeDelete,
   });
@@ -273,7 +292,7 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
     rawPools, businessHours, blockedWindows, onPoolsChange,
     configuredEmployees, effectiveAssets, selectedBaseIds,
     assetRequestCategories, categoriesConfig, schema, activeSort, initialView,
-    viewDefs, respectEnabledViews,
+    viewDefs: localizedViewDefs, respectEnabledViews,
   });
 
   const {
@@ -408,6 +427,8 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
 
   return (
     <CalendarErrorBoundary>
+      <LocaleContext.Provider value={locale}>
+      <MessagesContext.Provider value={msgs}>
       <CalendarContext.Provider value={ctxValue}>
         <div ref={rootRef} className={styles['root']} data-wc-theme={effectiveTheme} data-wc-theme-family={themeFamily} data-wc-theme-mode={themeMode} data-wc-density={density ?? undefined} data-testid="works-calendar" data-wc-edit-mode={editMode ? '' : undefined} data-print-root="" style={rootStyle}>
           {devMode && (
@@ -713,6 +734,8 @@ const CalendarImpl = forwardRef<CalendarApi, CalendarImplProps>(function Calenda
           />
         </div>
       </CalendarContext.Provider>
+      </MessagesContext.Provider>
+      </LocaleContext.Provider>
     </CalendarErrorBoundary>
   );
 });

@@ -1,3 +1,5 @@
+import type { Locale } from 'date-fns';
+import type { CalendarMessagesInput } from './core/messages';
 import type { ReactNode } from 'react';
 import type { LeftRailAction } from './ui/LeftRail';
 import type { FocusChipDef } from './ui/FocusChips';
@@ -211,6 +213,39 @@ export type WorksCalendarProps = {
   onScheduleTemplateAnalytics?: (payload: UnknownRecord) => void;
   calendarId?: string;
   onConfigSave?: (config: OwnerConfig) => void;
+  /**
+   * Owner settings (theme, enabled views, labels, categories, team, …) as a
+   * controlled value. When set, it is the source of truth: edits made in the
+   * settings panel are reported through `onConfigSave` and only take effect
+   * once you pass the updated object back. Nothing is read from or written to
+   * localStorage. Partial objects are filled with defaults. (This is the
+   * runtime settings object, not the `CalendarConfig` setup-file format.)
+   */
+  config?: Partial<WorksCalendarConfig>;
+  /**
+   * Initial owner settings for an uncontrolled calendar, used when nothing
+   * is stored for this `calendarId` yet.
+   */
+  defaultConfig?: Partial<WorksCalendarConfig>;
+  /**
+   * Uncontrolled calendars save owner settings to localStorage
+   * (`wc-config-<calendarId>`) by default. Set false to keep them in memory
+   * only, e.g. when you persist them yourself via `onConfigSave`.
+   */
+  persistConfig?: boolean;
+  /**
+   * date-fns locale for month/day names, AM/PM and date ordering, e.g.
+   * `import { de } from 'date-fns/locale'`. Defaults to English. Set
+   * `weekStartDay` alongside it if the locale's weeks start on Monday.
+   */
+  locale?: Locale;
+  /**
+   * Interface text overrides (any subset of the English defaults, see
+   * `DEFAULT_MESSAGES`). Covers the toolbar, menus, rails, date picker,
+   * search, the five core views and the event hover card; `viewLabels`
+   * renames views by id. Keep the object stable (module constant or memo).
+   */
+  messages?: CalendarMessagesInput;
   /**
    * Local development escape hatch. When `true`, the calendar treats the
    * current user as an owner regardless of `role` — every role/permission

@@ -19,7 +19,7 @@
  * `transitionApproval` reducer; this view is purely presentational.
  */
 import { useMemo, useState, type CSSProperties } from 'react';
-import { format } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import { CheckCircle2, ChevronDown, Clock, Inbox, User, XCircle } from '../ui/icons';
 import EventStatusBadge from '../ui/EventStatusBadge';
 import ApprovalActionMenu, { allowedActionsFor } from '../ui/ApprovalActionMenu';
@@ -99,6 +99,7 @@ export default function RequestQueueView({
   resolveResourceLabel,
   label = 'Requests',
 }: RequestQueueViewProps) {
+  const format = useDateFormat();
   const [stageFilter, setStageFilter] = useState<StageFilterId>('open');
   const [actionMenu, setActionMenu] = useState<{
     eventId: string;

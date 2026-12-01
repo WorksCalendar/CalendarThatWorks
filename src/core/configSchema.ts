@@ -207,57 +207,69 @@ function mergeDeep(target: ConfigObject, source: ConfigObject): ConfigObject {
   return out;
 }
 
-export function loadConfig(calendarId: string): ConfigObject {
-  const key = `wc-config-${calendarId}`;
+/** Stored config for a calendar, or null when none is stored (or unreadable). */
+export function loadStoredConfig(calendarId: string): ConfigObject | null {
   try {
-    const raw = safeGetLocalStorage(key);
-    if (!raw) return DEFAULT_CONFIG as ConfigObject;
-
-    const parsed = JSON.parse(raw) as ConfigObject;
-    const merged = mergeDeep(DEFAULT_CONFIG as ConfigObject, parsed);
-
-    const wizardData = isPlainObject(parsed['wizardData']) ? parsed['wizardData'] : {};
-    const setupBlock = isPlainObject(parsed['setup']) ? parsed['setup'] : {};
-    const teamBlock = isPlainObject(parsed['team']) ? parsed['team'] : {};
-    const teamMembersRaw = isPlainObject(teamBlock) ? teamBlock['members'] : undefined;
-
-    // Migrate older setup-only data into live config fields.
-    if (typeof wizardData['calendarName'] === 'string' && wizardData['calendarName'] && !parsed['title']) {
-      merged['title'] = wizardData['calendarName'];
-    }
-
-    const mergedSetup = isPlainObject(merged['setup']) ? (merged['setup'] as ConfigObject) : {};
-    if (typeof wizardData['preferredTheme'] === 'string' && wizardData['preferredTheme'] && !(isPlainObject(setupBlock) && setupBlock['preferredTheme'])) {
-      mergedSetup['preferredTheme'] = wizardData['preferredTheme'];
-      merged['setup'] = mergedSetup;
-    }
-
-    const mergedTeam = isPlainObject(merged['team']) ? (merged['team'] as ConfigObject) : {};
-    if (Array.isArray(wizardData['teamMembers']) && !(Array.isArray(teamMembersRaw) && teamMembersRaw.length)) {
-      mergedTeam['members'] = wizardData['teamMembers'];
-      merged['team'] = mergedTeam;
-    }
-
-    if (parsed['setupCompleted'] && !(isPlainObject(setupBlock) && setupBlock['completed'])) {
-      mergedSetup['completed'] = true;
-      merged['setup'] = mergedSetup;
-    }
-
-    // Schema-version migration. mergeDeep above already folds in any new
-    // DEFAULT_CONFIG keys (e.g. the `approvals` block added in v4), so the
-    // migration here is just stamping the current version so we can branch
-    // on it in the future without re-scanning every field.
-    const storedVersion = typeof parsed['schemaVersion'] === 'number'
-      ? parsed['schemaVersion']
-      : 3;
-    if (storedVersion < CONFIG_SCHEMA_VERSION) {
-      merged['schemaVersion'] = CONFIG_SCHEMA_VERSION;
-    }
-
-    return merged;
+    const raw = safeGetLocalStorage(`wc-config-${calendarId}`);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return isPlainObject(parsed) ? resolveConfig(parsed) : null;
   } catch {
-    return DEFAULT_CONFIG as ConfigObject;
+    return null;
   }
+}
+
+export function loadConfig(calendarId: string): ConfigObject {
+  return loadStoredConfig(calendarId) ?? (DEFAULT_CONFIG as ConfigObject);
+}
+
+/**
+ * Fill a partial config with defaults and migrate older shapes. Used for
+ * stored configs and for configs a host passes in (`config` /
+ * `defaultConfig` props).
+ */
+export function resolveConfig(parsed: ConfigObject): ConfigObject {
+  const merged = mergeDeep(DEFAULT_CONFIG as ConfigObject, parsed);
+
+  const wizardData = isPlainObject(parsed['wizardData']) ? parsed['wizardData'] : {};
+  const setupBlock = isPlainObject(parsed['setup']) ? parsed['setup'] : {};
+  const teamBlock = isPlainObject(parsed['team']) ? parsed['team'] : {};
+  const teamMembersRaw = isPlainObject(teamBlock) ? teamBlock['members'] : undefined;
+
+  // Migrate older setup-only data into live config fields.
+  if (typeof wizardData['calendarName'] === 'string' && wizardData['calendarName'] && !parsed['title']) {
+    merged['title'] = wizardData['calendarName'];
+  }
+
+  const mergedSetup = isPlainObject(merged['setup']) ? (merged['setup'] as ConfigObject) : {};
+  if (typeof wizardData['preferredTheme'] === 'string' && wizardData['preferredTheme'] && !(isPlainObject(setupBlock) && setupBlock['preferredTheme'])) {
+    mergedSetup['preferredTheme'] = wizardData['preferredTheme'];
+    merged['setup'] = mergedSetup;
+  }
+
+  const mergedTeam = isPlainObject(merged['team']) ? (merged['team'] as ConfigObject) : {};
+  if (Array.isArray(wizardData['teamMembers']) && !(Array.isArray(teamMembersRaw) && teamMembersRaw.length)) {
+    mergedTeam['members'] = wizardData['teamMembers'];
+    merged['team'] = mergedTeam;
+  }
+
+  if (parsed['setupCompleted'] && !(isPlainObject(setupBlock) && setupBlock['completed'])) {
+    mergedSetup['completed'] = true;
+    merged['setup'] = mergedSetup;
+  }
+
+  // Schema-version migration. mergeDeep above already folds in any new
+  // DEFAULT_CONFIG keys (e.g. the `approvals` block added in v4), so the
+  // migration here is just stamping the current version so we can branch
+  // on it in the future without re-scanning every field.
+  const storedVersion = typeof parsed['schemaVersion'] === 'number'
+    ? parsed['schemaVersion']
+    : 3;
+  if (storedVersion < CONFIG_SCHEMA_VERSION) {
+    merged['schemaVersion'] = CONFIG_SCHEMA_VERSION;
+  }
+
+  return merged;
 }
 
 export function saveConfig(calendarId: string, config: unknown): void {

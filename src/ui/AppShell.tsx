@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { CalendarLayoutPreset } from '../WorksCalendar.types';
 import cls from './AppShell.module.css';
+import { useMessages } from '../core/messages';
 
 export type AppShellProps = {
   header: ReactNode;
@@ -12,6 +13,7 @@ export type AppShellProps = {
 };
 
 export function AppShell({ header, main, leftRail, rightPanel, preset = 'classic', forceCompact = false }: AppShellProps) {
+  const msgs = useMessages();
   const [panelOpen, setPanelOpen] = useState(false);
   const panelId = useId();
   const panelTrigger = useRef<HTMLButtonElement>(null);
@@ -44,7 +46,7 @@ export function AppShell({ header, main, leftRail, rightPanel, preset = 'classic
                   aria-controls={panelId}
                   onClick={() => setPanelOpen(open => !open)}
                 >
-                  {panelOpen ? 'Close context' : 'Context'}
+                  {panelOpen ? msgs.closeContext : msgs.context}
                 </button>
               )}
             </div>
@@ -54,7 +56,7 @@ export function AppShell({ header, main, leftRail, rightPanel, preset = 'classic
         {rightPanel != null && (
           <aside
             id={panelId}
-            aria-label="Calendar context"
+            aria-label={msgs.calendarContext}
             className={cls['rightPanel']}
             data-open={panelOpen}
             onKeyDown={event => {
@@ -64,7 +66,7 @@ export function AppShell({ header, main, leftRail, rightPanel, preset = 'classic
               }
             }}
           >
-            <button ref={panelClose} className={cls['panelToggle']} type="button" onClick={closePanel}>Close context panel</button>
+            <button ref={panelClose} className={cls['panelToggle']} type="button" onClick={closePanel}>{msgs.closeContextPanel}</button>
             {rightPanel}
           </aside>
         )}

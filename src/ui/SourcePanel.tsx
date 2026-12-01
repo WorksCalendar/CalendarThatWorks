@@ -17,7 +17,7 @@
  */
 import { useState, useRef } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
-import { format } from 'date-fns';
+import { useDateFormat, type DateFormatter } from '../core/locale';
 import {
   Plus, Trash2, RefreshCw, AlertCircle, CheckCircle,
   Link, FileSpreadsheet,
@@ -235,6 +235,7 @@ function IcsFeedRow({ source, error, onToggle, onRemove, onUpdate }: { source: C
 // ── CSV dataset row ───────────────────────────────────────────────────────────
 
 function CsvDatasetRow({ source, onToggle, onRemove, onUpdate }: { source: CalendarSource } & SourceHandlers) {
+  const format = useDateFormat();
   const [editing, setEditing] = useState(false);
   const [draft,   setDraft]   = useState(source.label ?? '');
   const enabled = isSourceEnabled(source);
@@ -247,7 +248,7 @@ function CsvDatasetRow({ source, onToggle, onRemove, onUpdate }: { source: Calen
   }
 
   const count      = source.events?.length ?? 0;
-  const importedAt = source.importedAt ? _fmtDate(source.importedAt) : null;
+  const importedAt = source.importedAt ? _fmtDate(source.importedAt, format) : null;
 
   return (
     <div style={rowStyle(enabled)}>
@@ -680,6 +681,6 @@ function _suggestLabel(url: string): string {
   }
 }
 
-function _fmtDate(iso: string): string {
+function _fmtDate(iso: string, format: DateFormatter): string {
   try { return format(new Date(iso), 'MMM d, yyyy'); } catch { return ''; }
 }

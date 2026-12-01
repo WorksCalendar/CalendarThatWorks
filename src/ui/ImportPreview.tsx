@@ -2,7 +2,7 @@
  * ImportPreview — confirm + import parsed iCal events.
  */
 import { useState, type MouseEvent } from 'react';
-import { format } from 'date-fns';
+import { useDateFormat } from '../core/locale';
 import type { WorksCalendarEvent } from '../types/events';
 import styles from './ImportPreview.module.css';
 
@@ -13,6 +13,7 @@ type ImportPreviewProps = {
 };
 
 export default function ImportPreview({ events, onImport, onClose }: ImportPreviewProps) {
+  const format = useDateFormat();
   const [selected, setSelected] = useState<Set<number>>(() => new Set(events.map((_, i: number) => i)));
 
   function toggle(i: number) {
