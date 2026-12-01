@@ -80,7 +80,7 @@ export default function WeekView({
       map.set(key, dayEvs);
     });
     return map;
-  }, [singleDay]);
+  }, [singleDay, format]);
 
   const spans = useMemo(
     () => layoutSpans(multiDay, weekStart, weekEnd),
@@ -97,7 +97,7 @@ export default function WeekView({
     const key = format(focusedDay, 'yyyy-MM-dd');
     const cell = gridRef.current.querySelector<HTMLElement>(`[data-date="${key}"]`);
     cell?.focus({ preventScroll: false });
-  }, [focusedDay]);
+  }, [focusedDay, format]);
 
   const handleCellKeyDown = useCallback((e: ReactKeyboardEvent<HTMLDivElement>, day: Date) => {
     switch (e.key) {

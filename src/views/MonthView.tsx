@@ -126,7 +126,7 @@ export default function MonthView({
     const key = format(focusedDay, 'yyyy-MM-dd');
     const cell = gridRef.current.querySelector<HTMLElement>(`[data-date="${key}"]`);
     cell?.focus({ preventScroll: false });
-  }, [focusedDay]);
+  }, [focusedDay, format]);
 
   // Arrow-key navigation handler attached to each gridcell.
   const handleCellKeyDown = useCallback((e: ReactKeyboardEvent<HTMLDivElement>, day: Date) => {
@@ -271,7 +271,7 @@ export default function MonthView({
     const names = [];
     for (let i = 0; i < 7; i++) names.push(format(days[i]!, 'EEE'));
     return { weeks: wks, dayNames: names };
-  }, [currentDate, weekStartDay]);
+  }, [currentDate, weekStartDay, format]);
 
   const { multiDay, singleDay } = useMemo(() => {
     const multi: NormalizedEvent[] = [];
@@ -303,7 +303,7 @@ export default function MonthView({
     });
 
     return map;
-  }, [singleDay]);
+  }, [singleDay, format]);
 
   const showWeekNumbers = !!config?.display?.['showWeekNumbers'];
   const enlargeMonthRowOnHover = !!config?.display?.['enlargeMonthRowOnHover'];
@@ -347,7 +347,7 @@ export default function MonthView({
     const spanningEvents = multiDay.filter((ev) => dayStart >= startOfDay(ev.start) && dayStart <= displayEndDay(ev));
     const singleEvents = singleByDay.get(dayKey) || [];
     return [...spanningEvents, ...singleEvents];
-  }, [multiDay, singleByDay]);
+  }, [multiDay, singleByDay, format]);
 
   const popoverStyle = useMemo(() => {
     if (!popoverState?.anchorRect) return null;

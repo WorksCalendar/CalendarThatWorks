@@ -99,7 +99,7 @@ export function TimeSlider({
           isToday: i === todayIndex,
         };
       }),
-    [origin, windowDays, todayIndex],
+    [origin, windowDays, todayIndex, localeTag],
   );
 
   const currentDay = useMemo(() => {
